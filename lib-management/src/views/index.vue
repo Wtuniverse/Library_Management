@@ -22,8 +22,15 @@
             </el-button>
           </el-form-item>
         </el-form>
+
         <div class="toggle-form">
-          <span @click="toggleForm">{{ isRegister ? 'Already have an account? Login' : 'Don\'t have an account? Register' }}</span>
+          <span @click="toggleForm">
+            {{ isRegister ? 'Already have an account? Login' : 'Don\'t have an account? Register' }}
+          </span>
+        </div>
+         <!-- 添加跳转到管理员登录页面的超链接 -->
+         <div class="admin-link">
+          <a href="/admin_login">Admin Login</a> <!-- 这里的 href 路径根据你的路由设置进行调整 -->
         </div>
       </el-card>
     </div>
@@ -32,88 +39,76 @@
 
 <script>
 import { ref } from 'vue';
-import { ElForm, ElFormItem, ElInput, ElButton, ElCard } from 'element-plus';
 import axios from 'axios';
+import { ElMessage } from 'element-plus';
+import { useRouter } from 'vue-router'; // 引入 useRouter
 
 export default {
-  name: 'LoginPage',
-  components: {
-    ElForm,
-    ElFormItem,
-    ElInput,
-    ElButton,
-    ElCard
-  },
+  name: 'Login',
   setup() {
-    const isRegister = ref(false);
+    const formRef = ref(null);
+    const loading = ref(false);
+    const isRegister = ref(false); // 控制当前是登录还是注册
     const form = ref({
       username: '',
       password: '',
-      email: ''
+      email: '',
     });
-    const formRef = ref(null);
-    const loading = ref(false);
 
     const usernameRules = [
-      { required: true, message: 'Please enter your username', trigger: 'blur' }
-    ];
-
-    const emailRules = [
-      { required: isRegister.value, message: 'Please enter your email', trigger: 'blur' },
-      { type: 'email', message: 'Please enter a valid email address', trigger: 'blur' }
+      { required: true, message: 'Username is required', trigger: 'blur' }
     ];
 
     const passwordRules = [
-      { required: true, message: 'Please enter your password', trigger: 'blur' }
+      { required: true, message: 'Password is required', trigger: 'blur' }
     ];
+
+    const emailRules = [
+      { required: isRegister.value, message: 'Email is required', trigger: 'blur' },
+      { type: 'email', message: 'Invalid email', trigger: ['blur', 'change'] }
+    ];
+
+    const router = useRouter(); // 获取 router 实例
+
+    const toggleForm = () => {
+      isRegister.value = !isRegister.value;
+      form.value.email = '';  // 切换时重置邮箱
+      formRef.value.resetFields(); // 重置表单
+    };
 
     const handleSubmit = async () => {
       formRef.value.validate(async (valid) => {
         if (valid) {
           loading.value = true;
           try {
-            const response = await axios.post(`http://localhost:5000/${isRegister.value ? 'register' : 'login'}`, {
+            const userType = isRegister.value ? 'register' : 'login';
+            const response = await axios.post(`http://localhost:5000/${userType}`, {
               username: form.value.username,
               password: form.value.password,
               email: isRegister.value ? form.value.email : undefined
             });
-            const token = response.data.token;
-            localStorage.setItem('token', token);
-            // Assuming isAdmin info needs to be handled; if necessary, adapt response structure
-            const isAdmin = response.data.isAdmin;
-            if (isAdmin) {
-              window.location.href = '/admin';
-            } else {
-              window.location.href = '/reader';
-            }
-            // window.location.href = '/reader'; // Redirecting to user homepage after a successful login/register
+            ElMessage.success(isRegister.value ? 'Registration successful!' : 'Login successful!');
+            // 登录或注册成功后的页面跳转
+            router.push({ name: 'reader' }); // 跳转到主页
           } catch (error) {
-            alert('Error: ' + error.response.data);
+            ElMessage.error(error.response?.data || 'An error occurred');
           } finally {
             loading.value = false;
           }
-        } else {
-          console.log('Form validation failed.');
-          return false;
         }
       });
     };
 
-    const toggleForm = () => {
-      isRegister.value = !isRegister.value;
-      form.value.email = '';
-    };
-
     return {
-      form,
       formRef,
-      usernameRules,
-      emailRules,
-      passwordRules,
-      handleSubmit,
       loading,
       isRegister,
-      toggleForm
+      form,
+      usernameRules,
+      passwordRules,
+      emailRules,
+      toggleForm,
+      handleSubmit,
     };
   }
 };
@@ -157,5 +152,9 @@ export default {
 }
 .login-button {
   width: 100%;
+}
+.admin-link {
+  text-align: right; /* 右对齐 */
+  margin-top: 20px; /* 上边距 */
 }
 </style>
