@@ -16,5 +16,11 @@
     "lendDate": "2024-12-05",
     "returnDate": "2024-12-10",
     "username": "demo1"
+  },
+  {
+    "bookId": 2,
+    "lendDate": "2024-12-05",
+    "returnDate": "2024-12-14",
+    "username": "demo1"
   }
 ]
