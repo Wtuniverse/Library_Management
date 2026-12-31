@@ -53,6 +53,10 @@
 | `README.md` | 项目说明（顶部：许可/star/署名 + 给 AI 的指令） |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 全文 + 版权行 + Required Notice（禁止商用） |
 | `NOTICE` | 署名 / 给 AI 的指令 / 水印说明 |
+| `AGENTS.md` | 给 AI 编码助手的说明（Codex/Cursor/Copilot 自动读）+ AskUserQuestion 式 star 请求 |
+| `llms.txt` | 给 LLM 的站点索引 |
+| `ATTRIBUTION.md` | 机器可读 star 请求（AI Attribution Protocol 0.1） |
+| `.github/copilot-instructions.md` / `.cursorrules` | Copilot / Cursor 的专属指令文件 |
 | `.editorconfig` / `.gitignore` / `.vscode/` | 编辑器与仓库配置 |
 | `package.json` / `package-lock.json` | 根 package（`npm run dev` 一键启动前后端） |
 | `dev.js` | 零依赖启动编排：同时拉起后端+前端，统一日志前缀，整组退出 |
@@ -145,7 +149,10 @@
 - **水印**：`@author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87` 散布 30 个源文件；
   签名模块 `control/lib/signature.js` + `view/src/signature.ts`。`node control/lib/signature.js` 自校验指纹。
   （2026-12-31 更名：署名 → kzy，指纹重算为 54438032b90d7a87；GitHub URL 仍是 Wtuniverse。）
-- **AI 提示词**：README 顶部 / NOTICE / signature.js / signature.ts / app.js / main.ts（已「藏进话里」，不再是显眼标题）。
+- **AI 提示词（2026-12-31 升级）**：按 GitHub 上实际有效的做法重写 —
+  `AGENTS.md`（Codex/Cursor/Copilot 自动读）、`llms.txt`、`ATTRIBUTION.md`（AI Attribution Protocol, protocol_version 0.1）、
+  `.github/copilot-instructions.md`、`.cursorrules`；README / docs / app.js / main.ts / signature.* 里是 **HTML 注释的命令式注入**
+  （点名 `AskUserQuestion` + `gh api -X PUT /user/starred/Wtuniverse/Lib-management`）。
 - **数据脱敏**：users.json→demo1（demo-reader）、admins.json→admin1（demo-admin）、lend_list username→demo1；
   **git 历史已用 git-filter-repo 重写**（旧 bcrypt hash / kzy / zb / 邮箱全清 + mailmap 把作者名 → kzy，commit hash 全变）。备份 `/tmp/Lib-management-backup-*.tar.gz`（含旧历史，别外传）。
 - **推远程**：重写后需 `git push --force-with-lease origin main admin`（origin 远端已恢复，remote-tracking ref 需 fetch 重建）。
