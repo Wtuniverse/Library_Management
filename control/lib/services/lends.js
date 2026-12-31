@@ -1,5 +1,7 @@
 'use strict';
 
+// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+
 /**
  * services/lends.js — 借阅状态机的纯领域函数（不走 express）。
  * POST /api/lends 与旧 POST /api/lend 共用这一份规则，避免两套规则漂移。

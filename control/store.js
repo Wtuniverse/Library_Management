@@ -1,5 +1,7 @@
 'use strict';
 
+// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+
 /**
  * store.js — 集中式 JSON 文件数据层。
  *

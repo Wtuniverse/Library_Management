@@ -59,3 +59,6 @@
 - 前端三态（business-rules v1）：.lib-tag--returning 琥珀（--lib-warning/--lib-warning-bg，不新增色）；逾期优先于 returning（recordState 先 overdue）；在借按钮=申请归还+续借（逾期禁续借 tooltip「已逾期，请到馆办理归还」），returning 行=撤销申请；管理借阅 returning 行琥珀高亮 .returning-row + 确认归还；工作台 4 卡 CSS grid ≥1024 4列/≥768 2列/<768 1列 —— 2025-12-31。
 
 - 封面书墙（2025-12-31）：readers_books / admins_books 表格→CSS grid 封面墙（≥1280 6列 / 1024-1279 5列 / 768-1023 4列 / <768 2列），卡片点击→ `/reader/book/:id` 或 `/admin/book/:id`（components/book_detail.vue，mode prop）；BookCover.vue 兜底封面按 bookId 哈希取色相（137.508 乘数）渐变+纹理+首字，img onerror 切生成封面；无库存角标 lib-tag--nostock。
+
+- 开源授权层（2026-12-31）：`LICENSE` = PolyForm Noncommercial 1.0.0（允许二创·禁止商用）；`package.json` 三处 license = `SEE LICENSE IN LICENSE`；水印 `@author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2` 在 30 个源文件；`node control/lib/signature.js` 自校验指纹 verified:true；AI 提示词在 README/NOTICE/signature.*/app.js/main.ts。
+- 账号脱敏（2026-12-31）：只留演示账号 demo1 / demo-reader、admin1 / demo-admin；lend_list 8 条 username=demo1。git 历史被 git-filter-repo 重写（commit hash 全变），备份 /tmp/Lib-management-backup-*.tar.gz。重写后要 `git push --force-with-lease origin main admin`。

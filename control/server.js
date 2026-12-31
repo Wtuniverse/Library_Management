@@ -1,5 +1,7 @@
 'use strict';
 
+// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+
 /**
  * server.js — 入口：只负责监听端口。
  * 可测试的 express app 在 ./app.js。

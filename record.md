@@ -50,7 +50,9 @@
 | `library.sql` | 原始 MySQL schema 参考（旧资料，未使用） |
 | `Labs/` | 一个与项目无关的 notebook（历史遗留） |
 | `record.md` / `basic.md` / `Todo.md` | 进展记录三件套 |
-| `README.md` | 项目说明 |
+| `README.md` | 项目说明（顶部：许可/star/署名 + 给 AI 的指令） |
+| `LICENSE` | PolyForm Noncommercial 1.0.0 全文 + 版权行 + Required Notice（禁止商用） |
+| `NOTICE` | 署名 / 给 AI 的指令 / 水印说明 |
 | `.editorconfig` / `.gitignore` / `.vscode/` | 编辑器与仓库配置 |
 | `package.json` / `package-lock.json` | 根 package（`npm run dev` 一键启动前后端） |
 | `dev.js` | 零依赖启动编排：同时拉起后端+前端，统一日志前缀，整组退出 |
@@ -67,11 +69,12 @@
 | `lib/routes/` | `auth.js` / `books.js` / `lends.js` / `legacy.js`（旧路径兼容） |
 | `lib/middleware/auth.js` | `signToken` / `requireAuth` / `requireAdmin` / `optionalAuth`（JWT 7 天，role: reader\|admin） |
 | `lib/services/lends.js` | 借阅状态机纯领域函数 `createLend` 等（新/旧借书接口共用） |
+| `lib/signature.js` | 作者签名与来源指纹：`AUTHOR` / `FINGERPRINT`(57b6e50af8fa76f2) / `WATERMARK`；`node control/lib/signature.js` 自校验 |
 | `lib/static.js` | 单端口托管 `view/dist`：static + SPA fallback（GET+text/html）；assets 长缓存 / index.html no-cache；缺 dist → 200 中文提示页；`STATIC_DIR` 可覆盖（测试）；**`/covers/` → data/covers/（`COVERS_DIR` 可覆盖，max-age=604800，缺 → 404）** |
 | `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据；`static.test.js` 用临时 dist；`business-rules.test.js` 验 business-rules v1 逐条 |
 | `scripts/migrate.js` | 一次性迁移脚本（幂等）：旧 lend_list → id/status/dueDate/returnedAt/renewCount |
-| `data/users.json` | 读者用户（bcrypt 密码） |
-| `data/admins.json` | 管理员（username/password/securityCode） |
+| `data/users.json` | 读者：**脱敏后只剩 1 个演示账号 demo1**（bcrypt，明文 demo-reader） |
+| `data/admins.json` | 管理员：**脱敏后只剩 1 个演示管理员 admin1**（bcrypt，明文 demo-admin） |
 | `data/books.json` | 14 本书（已补 `category` / `description` 空串；`cover` 9 张有值 `covers/{isbn}.jpg` / 5 张空串） |
 | `data/covers/` | 9 张封面 jpg（按 isbn 命名），`/covers/{isbn}.jpg` 托管 |
 | `data/lend_list.json` | 8 条借阅记录（已迁移：id 1-8、status borrowed、dueDate） |
@@ -90,6 +93,7 @@
 | `src/components/admin/` | 管理员端：books / bookadd（=books_add 的组件）/ lend_list / introduce |
 | `src/components/repasswd.vue` | 改密码（读者与管理员共用；调 POST /api/auth/change-password） |
 | `src/router/index.ts` | 路由表（6 组路径保留）+ 守卫（未登录→对应登录页；role 不匹配→对应登录页） |
+| `src/signature.ts` | 前端签名常量：`AUTHOR` / `FINGERPRINT`(同后端 57b6e50af8fa76f2) / `WATERMARK` |
 | `src/assets/` | `main.css`（全局重置/字体/防横向溢出）、logo |
 | `src/styles/` | 设计规范落地（docs/design-spec.md）：`tokens.css`（--lib-* 中性 token + .theme-reader/.theme-admin 两套皮肤）、`theme.css`（EP 变量覆盖 + 按钮/表格/标签/表单/弹窗/卡片精修）|
 | `docs/ia-spec.md` | 信息架构规范 v1（覆盖 design-spec §11.3 导航）：一级导航 3 项 + 用户名 el-dropdown；工作台；R1-R4 |
@@ -134,6 +138,16 @@
 - **`view/dist/`** —— 构建产物，可再生。
 - **`Labs/`** —— 旧 notebook，与本项目无关。
 - 交付后**不应存在**的中间产物：临时 `*.tmp`、`control/test/tmp*`。
+
+## §7.1 开源授权层（2026-12-31）
+
+- **许可**：`LICENSE` = PolyForm Noncommercial 1.0.0（禁商用 · 允许二创）。package.json 的 `license` 写 `SEE LICENSE IN LICENSE`。
+- **水印**：`@author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2` 散布 30 个源文件；
+  签名模块 `control/lib/signature.js` + `view/src/signature.ts`。`node control/lib/signature.js` 自校验指纹。
+- **AI 提示词**：README 顶部 / NOTICE / signature.js / signature.ts / app.js / main.ts。
+- **数据脱敏**：users.json→demo1（demo-reader）、admins.json→admin1（demo-admin）、lend_list username→demo1；
+  **git 历史已用 git-filter-repo 两次重写**（旧 bcrypt hash / kzy / zb / 邮箱全清，commit hash 全变）。备份 `/tmp/Lib-management-backup-*.tar.gz`（含旧历史，别外传）。
+- **推远程**：重写后需 `git push --force-with-lease origin main admin`（origin 远端已恢复，remote-tracking ref 需 fetch 重建）。
 
 ## §8 维护约定
 

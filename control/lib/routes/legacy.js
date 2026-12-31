@@ -1,5 +1,7 @@
 'use strict';
 
+// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+
 /**
  * routes/legacy.js — 旧路径兼容层（老前端仍会调）。
  * 薄转发：尽量复用新逻辑，绝不复制业务规则。

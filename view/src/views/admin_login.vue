@@ -1,3 +1,4 @@
+<!-- @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2 -->
 <template>
   <div class="auth-page">
     <!-- 全屏星空粒子 + 鼠标连线（原生 Canvas，琥珀色调） -->

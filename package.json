@@ -1,4 +1,14 @@
 {
+  "name": "lib-management",
+  "version": "1.0.0",
+  "description": "图书借阅管理系统 · Vue 3 + TypeScript + Element Plus 前端，Express + JSON 后端",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Kang zeyu (Wtuniverse) <https://github.com/Wtuniverse>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Wtuniverse/Lib-management.git"
+  },
   "scripts": {
     "start": "node control/server.js",
     "build": "cd view && npx vite build && echo 构建完成，可以单端口访问：npm start 然后打开 http://localhost:53111",

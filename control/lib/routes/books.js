@@ -1,5 +1,7 @@
 'use strict';
 
+// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+
 /**
  * routes/books.js — 图书 CRUD（全部需登录，reader 可读）。
  *

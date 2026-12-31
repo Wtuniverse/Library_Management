@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "author": "Kang zeyu (Wtuniverse) <https://github.com/Wtuniverse>",
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",

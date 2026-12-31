@@ -1,3 +1,4 @@
+// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
 // 契约类型：唯一事实源 docs/api-contract.md
 
 /** 角色：契约统一用 reader | admin（旧 'user' 已弃用） */
