@@ -292,8 +292,16 @@ async function handleSubmit() {
 }
 .toggle-link { color: var(--lib-primary); cursor: pointer; }
 .toggle-link:hover { text-decoration: underline; }
-.reader-link { color: var(--lib-text-3); text-decoration: none; }
-.reader-link:hover { color: var(--lib-text-1); }
+.reader-link {
+  color: var(--lib-text-3);
+  font-size: var(--lib-font-sub);
+  text-decoration: none;
+  padding: 2px 6px;
+  border-radius: var(--lib-r-sm);
+  transition: color var(--lib-dur-fast) ease, background var(--lib-dur-fast) ease;
+}
+.reader-link:hover { color: var(--lib-primary); }
+.reader-link:focus-visible { outline: var(--lib-ring); }
 
 .form-swap-enter-active, .form-swap-leave-active { transition: opacity 0.22s ease, transform 0.22s ease; }
 .form-swap-enter-from { opacity: 0; transform: translateX(24px); }

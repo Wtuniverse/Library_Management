@@ -13,6 +13,7 @@ const authRoutes = require('./lib/routes/auth');
 const booksRoutes = require('./lib/routes/books');
 const lendsRoutes = require('./lib/routes/lends');
 const legacyRoutes = require('./lib/routes/legacy');
+const { createStaticMiddleware } = require('./lib/static');
 
 function createApp() {
   store.ensureMigrated();
@@ -33,7 +34,12 @@ function createApp() {
   // 健康检查
   app.get('/api/health', (req, res) => res.json({ ok: true }));
 
-  // 404
+  // ---- 单端口部署：托管 view/dist（静态 + SPA fallback）----
+  // 必须在所有 API 路由之后、404 之前。
+  // 注意：/api/* 与旧 API 别名（/register 等）不走 fallback → 下游 JSON 404。
+  app.use(createStaticMiddleware());
+
+  // 404（走到这里的：未知 /api/*、非 HTML 的未知路径、POST 未知路径…）→ JSON
   app.use((req, res) => res.status(404).json({ error: 'Not Found' }));
 
   // 统一错误处理：body JSON 语法错误 → 400；其它 → 500 + { error }

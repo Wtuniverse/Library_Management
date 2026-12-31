@@ -9,6 +9,9 @@
 
 ## 已完成
 
+- [x] 按 docs/ia-spec.md 导航 IA 重组：一级导航 3 项 + 用户名 el-dropdown、introduce→个人工作台（真实在借摘要）、R1 错误 alert 上移、R3 子页返回页头、R4 登录跨端链接降级（2025-12-31）
+
+- [x] 单端口部署：app.js 静态托管 view/dist + SPA fallback（lib/static.js）+ static.test.js 8 条；dev.js 默认单端口 / --dev 双进程；根 npm run build / npm start（2025-12-31）
 - [x] 按 docs/design-spec.md 全站 UI 排版重排 + 按钮/文字美化（styles/tokens.css + theme.css、主题类按路由切 html、按钮语义修正、数字列右对齐 tabular-nums、逐页重排；tsc 0 / build 0 / 40 tests / 375px 无溢出 / reduced-motion 保持）（2025-12-31）
 
 - [x] 前端炫技特效改造（view/src/fx 特效层：登录页 Canvas 星空粒子+鼠标连线/3D tilt/打字机/波纹、毛玻璃导航+滚动收窄+路由转场+漂浮装饰、表格滑光/标签呼吸脉动/stagger/数字跳动/空态插画；reduced-motion 降级实测；rAF 唯一管理器实测）（2025-12-31）

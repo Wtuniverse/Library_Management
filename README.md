@@ -21,18 +21,34 @@
 
 需要 Node.js 18+。
 
-### 一条命令同时启动前后端（推荐）
+### 单端口（推荐 · 平时使用）
+
+一个进程同时提供页面和 API：只开一个 http://localhost:5000
+
+```bash
+npm run build       # 构建前端 → view/dist（cd view && npx vite build）
+npm start           # 后端 :5000，并托管 view/dist 的页面
+```
+
+浏览器打开 **http://localhost:5000** 即可。
+
+- 后端已把 `view/dist` 当静态站托管（`express.static`），未知页面路径会回退到 `index.html`（SPA fallback）
+- 还没 build 就 `npm start`：访问 `/` 会看到中文提示「请先 cd view && npm run build」，API 照常可用
+- 端口可用 `PORT` 覆盖：`PORT=5123 npm start`
+- 也可以 `npm run single`（= `node dev.js`，单端口启动的快捷方式）
+
+### 开发模式（改前端代码即时生效）
 
 ```bash
 npm install        # 根目录只需装一次（axios）
-npm run dev        # 后端 :5000 + 前端 :5173，Ctrl+C 一起退出
+npm run dev        # 后端 :5000 + vite :5173（热更新），Ctrl+C 一起退出
 ```
 
 - 日志带 `[server]` / `[view]` 前缀区分来源
 - 后端端口可用 `PORT` 覆盖：`PORT=5123 npm run dev`（前端会自动指向它）
 - 任一子进程异常退出，整组退出，不留孤进程
 
-### 分开启动（也可以）
+### 分步启动（等价于上面的展开）
 
 ```bash
 # 1) 后端（默认 5000 端口）
@@ -40,22 +56,21 @@ cd control
 npm install
 node server.js
 
-# 2) 前端（另开一个终端）
+# 2) 开发模式的前端（另开一个终端）
 cd view
 npm install
-npm run dev
+npm run dev   # vite :5173
 ```
-
-浏览器打开终端里提示的地址（默认 http://localhost:5173）。
 
 ### 端口 / 后端地址
 
 - 后端监听 `PORT` 环境变量，默认 `5000`。
-- 前端请求的后端地址由 `VITE_API_BASE_URL` 决定，默认 `http://localhost:5000`。
+- 单端口模式下页面和 API 同一个源，前端 axios 的 `baseURL` 默认 `http://localhost:5000` 正好命中。
+- 开发模式（`npm run dev`）前端请求的后端地址由 `VITE_API_BASE_URL` 决定，默认 `http://localhost:5000`。
   - macOS 上 5000 常被「隔空播放接收器」占用，可改端口：
     ```bash
-    cd control && PORT=5123 node server.js
-    cd view && VITE_API_BASE_URL=http://localhost:5123 npm run dev
+    PORT=5123 npm run dev
+    # 或分步：cd control && PORT=5123 node server.js ；cd view && VITE_API_BASE_URL=http://localhost:5123 npm run dev
     ```
 
 ## 验证
@@ -63,7 +78,12 @@ npm run dev
 ```bash
 cd control && node --test                    # 后端 API 测试（node:test），应全绿
 cd view && npx vue-tsc --build --force        # 前端类型检查，0 error
-cd view && npx vite build                     # 前端构建
+cd view && npx vite build                     # 前端构建（= npm run build）
+
+# 单端口冒烟：build 后起 server，/ 应返回 html，/api/health 应 ok
+PORT=5123 npm start
+curl -s -H 'Accept: text/html' http://localhost:5123/ | head
+curl -s http://localhost:5123/api/health
 ```
 
 接口约定见 [docs/api-contract.md](docs/api-contract.md)。
@@ -73,13 +93,16 @@ cd view && npx vite build                     # 前端构建
 ```
 control/            后端 Express
   server.js         入口（app.listen）
-  app.js            可测试的 express app
+  app.js            可测试的 express app（API 路由 → 静态托管 → SPA fallback → 404）
   store.js          JSON 数据层（DATA_DIR 可覆盖、原子写、迁移）
+  lib/static.js     单端口静态托管 view/dist（注意缓存头 / 缺 dist 提示页）
   lib/routes/       auth / books / lends / legacy(旧路径兼容)
   lib/services/     借阅状态机
   data/             JSON 数据（backup-original/ 为迁移前原件）
-  test/             node:test 自动化测试
+  test/             node:test 自动化测试（含 static.test.js）
+dev.js              一条命令启动（默认单端口；--dev 开发双进程）
 view/               前端 Vue 3 + TS + Element Plus
+  dist/             构建产物（npm run build 生成，后端单端口托管它）
   src/api/          统一 axios 客户端 + 接口封装
   src/components/   页面组件（reader/ admin/）+ AppLayout
   src/router/       路由 + 登录守卫

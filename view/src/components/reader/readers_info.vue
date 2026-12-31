@@ -1,10 +1,9 @@
 <template>
   <div class="page">
-    <div class="page-head">
-      <div class="page-head-main">
-        <h2 class="page-title">个人信息</h2>
-        <p class="page-hint">来自当前登录账号（GET /api/auth/me）</p>
-      </div>
+    <div class="page-head page-head--sub">
+      <el-button class="lib-back" text @click="goBack">← 返回工作台</el-button>
+      <h2 class="page-title">个人信息</h2>
+      <p class="page-hint">来自当前登录账号（GET /api/auth/me）</p>
     </div>
 
     <el-card v-loading="loading" shadow="never" class="info-card fx-hover-lift">
@@ -46,6 +45,11 @@ import type { UserInfo } from '../../api/types'
 
 const router = useRouter()
 const loading = ref(false)
+
+function goBack() {
+  if (window.history.state?.back) router.back()
+  else router.push('/reader/introduce')
+}
 const loadError = ref('')
 const info = ref<UserInfo>({ username: '', role: 'reader' })
 

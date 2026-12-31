@@ -16,6 +16,17 @@
       </el-radio-group>
     </div>
 
+    <el-alert
+      v-if="loadError"
+      type="error"
+      :closable="false"
+      show-icon
+      :title="loadError"
+      class="load-error"
+    >
+      <el-button size="small" text @click="fetchLends">重新加载</el-button>
+    </el-alert>
+
     <el-card shadow="never" class="table-card">
       <el-table
         v-loading="loading"
@@ -71,16 +82,6 @@
         </el-table-column>
       </el-table>
 
-      <el-alert
-        v-if="loadError"
-        type="error"
-        :closable="false"
-        show-icon
-        :title="loadError"
-        class="load-error"
-      >
-        <el-button size="small" text @click="fetchLends">重新加载</el-button>
-      </el-alert>
     </el-card>
   </div>
 </template>
@@ -189,5 +190,5 @@ onMounted(fetchLends)
 
 <style scoped>
 .page { width: 100%; }
-.load-error { margin: var(--lib-sp-3) var(--lib-sp-4) var(--lib-sp-4); }
+.load-error { margin-bottom: var(--lib-sp-3); }
 </style>

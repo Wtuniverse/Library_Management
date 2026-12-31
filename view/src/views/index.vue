@@ -322,8 +322,16 @@ async function handleSubmit() {
 }
 .toggle-link { color: var(--lib-primary); cursor: pointer; }
 .toggle-link:hover { text-decoration: underline; }
-.admin-link { color: var(--lib-text-3); text-decoration: none; }
-.admin-link:hover { color: var(--lib-text-1); }
+.admin-link {
+  color: var(--lib-text-3);
+  font-size: var(--lib-font-sub);
+  text-decoration: none;
+  padding: 2px 6px;
+  border-radius: var(--lib-r-sm);
+  transition: color var(--lib-dur-fast) ease, background var(--lib-dur-fast) ease;
+}
+.admin-link:hover { color: var(--lib-primary); }
+.admin-link:focus-visible { outline: var(--lib-ring); }
 
 /* 登录/注册切换：表单平滑过渡 */
 .form-swap-enter-active, .form-swap-leave-active { transition: opacity 0.22s ease, transform 0.22s ease; }

@@ -1,10 +1,9 @@
 <template>
   <div class="page">
-    <div class="page-head">
-      <div class="page-head-main">
-        <h2 class="page-title">修改密码</h2>
-        <p class="page-hint">修改当前登录账号的密码</p>
-      </div>
+    <div class="page-head page-head--sub">
+      <el-button class="lib-back" text @click="goBack">← 返回工作台</el-button>
+      <h2 class="page-title">修改密码</h2>
+      <p class="page-hint">修改当前登录账号的密码</p>
     </div>
 
     <el-card shadow="never" class="pwd-card fx-hover-lift">
@@ -43,9 +42,17 @@
           />
         </el-form-item>
 
+        <el-alert
+          v-if="formError"
+          type="error"
+          :closable="false"
+          show-icon
+          :title="formError"
+          class="form-error"
+        />
+
         <el-form-item>
           <el-button type="primary" :loading="submitting" native-type="submit">确认修改</el-button>
-          <el-button class="lib-btn-ghost" @click="router.back()">返回</el-button>
           <el-button class="lib-btn-ghost" @click="resetForm">重置</el-button>
         </el-form-item>
       </el-form>
@@ -55,15 +62,22 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElCard, ElForm, ElFormItem, ElInput, ElButton, ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { changePassword } from '../api/auth'
 import { extractErrorMessage } from '../api/client'
 
 const router = useRouter()
+const route = useRoute()
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
+const formError = ref('')
+
+function goBack() {
+  if (window.history.state?.back) router.back()
+  else router.push(route.path.startsWith('/admin') ? '/admin/introduce' : '/reader/introduce')
+}
 
 const form = reactive({
   oldPassword: '',
@@ -108,12 +122,14 @@ async function handleSubmit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   submitting.value = true
+  formError.value = ''
   try {
     await changePassword({ oldPassword: form.oldPassword, newPassword: form.newPassword })
     ElMessage.success('密码修改成功')
     resetForm()
   } catch (err) {
-    ElMessage.error(extractErrorMessage(err, '密码修改失败'))
+    formError.value = extractErrorMessage(err, '密码修改失败')
+    ElMessage.error(formError.value)
   } finally {
     submitting.value = false
   }
@@ -124,4 +140,5 @@ async function handleSubmit() {
 .page { width: 100%; max-width: 720px; margin: 0 auto; }
 .pwd-card { border-radius: var(--lib-r-md); }
 .pwd-strength { font-size: var(--lib-font-caption); color: var(--lib-text-3); margin-top: var(--lib-sp-1); }
+.form-error { margin-bottom: var(--lib-sp-3); }
 </style>

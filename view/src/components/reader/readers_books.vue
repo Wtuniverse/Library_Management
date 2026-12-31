@@ -22,6 +22,17 @@
       <span class="toolbar-tip">按回车也可搜索</span>
     </div>
 
+    <el-alert
+      v-if="loadError"
+      type="error"
+      :closable="false"
+      show-icon
+      :title="loadError"
+      class="load-error"
+    >
+      <el-button size="small" text @click="fetchBooks">重新加载</el-button>
+    </el-alert>
+
     <el-card shadow="never" class="table-card">
       <el-table
         v-loading="loading"
@@ -66,17 +77,6 @@
           </template>
         </el-table-column>
       </el-table>
-
-      <el-alert
-        v-if="loadError"
-        type="error"
-        :closable="false"
-        show-icon
-        :title="loadError"
-        class="load-error"
-      >
-        <el-button size="small" text @click="fetchBooks">重新加载</el-button>
-      </el-alert>
     </el-card>
 
     <el-dialog
@@ -218,7 +218,7 @@ onMounted(fetchBooks)
 .page { width: 100%; }
 .search-input { flex: 1 1 260px; max-width: 420px; }
 .toolbar-tip { font-size: var(--lib-font-caption); color: var(--lib-text-3); }
-.load-error { margin: var(--lib-sp-3) var(--lib-sp-4) var(--lib-sp-4); }
+.load-error { margin-bottom: var(--lib-sp-3); }
 .lend-book-info { margin-bottom: var(--lib-sp-4); }
 .lend-form { margin-top: 0; }
 .date-hint { font-size: var(--lib-font-caption); color: var(--lib-text-3); margin-top: var(--lib-sp-1); }

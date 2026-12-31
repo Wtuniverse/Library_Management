@@ -25,6 +25,17 @@
       <el-button @click="onSearch">搜索</el-button>
     </div>
 
+    <el-alert
+      v-if="loadError"
+      type="error"
+      :closable="false"
+      show-icon
+      :title="loadError"
+      class="load-error"
+    >
+      <el-button size="small" text @click="fetchBooks">重新加载</el-button>
+    </el-alert>
+
     <el-card shadow="never" class="table-card">
       <el-table
         v-loading="loading"
@@ -69,16 +80,6 @@
         </el-table-column>
       </el-table>
 
-      <el-alert
-        v-if="loadError"
-        type="error"
-        :closable="false"
-        show-icon
-        :title="loadError"
-        class="load-error"
-      >
-        <el-button size="small" text @click="fetchBooks">重新加载</el-button>
-      </el-alert>
     </el-card>
 
     <el-dialog
@@ -253,5 +254,5 @@ onMounted(fetchBooks)
 <style scoped>
 .page { width: 100%; }
 .search-input { flex: 1 1 240px; max-width: 400px; }
-.load-error { margin: var(--lib-sp-3) var(--lib-sp-4) var(--lib-sp-4); }
+.load-error { margin-bottom: var(--lib-sp-3); }
 </style>

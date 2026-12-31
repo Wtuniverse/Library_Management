@@ -26,9 +26,27 @@
       </nav>
 
       <div class="topbar-right">
-        <span class="username" :title="username">{{ username || '—' }}</span>
-        <span class="topbar-sep" aria-hidden="true"></span>
-        <el-button size="small" class="lib-btn-ghost-danger topbar-logout" @click="handleLogout">退出登录</el-button>
+        <el-dropdown trigger="hover" placement="bottom-end" popper-class="lib-user-dropdown" @command="onUserCommand">
+          <span class="user-trigger" :title="username">
+            <span class="user-name">{{ username || '—' }}</span>
+            <span class="user-caret" aria-hidden="true">▾</span>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <template v-if="!isAdmin">
+                <el-dropdown-item command="info">
+                  <span class="dd-ico">👤</span> 个人信息
+                </el-dropdown-item>
+              </template>
+              <el-dropdown-item command="repassword">
+                <span class="dd-ico">🔑</span> 修改密码
+              </el-dropdown-item>
+              <el-dropdown-item command="logout" divided class="lib-danger">
+                <span class="dd-ico">🚪</span> 退出登录
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </header>
 
@@ -45,7 +63,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { ElButton } from 'element-plus'
+import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
 import { me } from '../api/auth'
 import { clearSession } from '../api/auth'
 
@@ -55,23 +73,27 @@ const router = useRouter()
 const isAdmin = computed(() => route.path.startsWith('/admin'))
 const username = ref(localStorage.getItem('username') || '')
 
+/* 一级导航只放高频目的地（ia-spec §1）：3 项；账户项收进用户名下拉 */
 const navItems = computed(() =>
   isAdmin.value
     ? [
-        { to: '/admin/introduce', label: '系统介绍' },
+        { to: '/admin/introduce', label: '工作台' },
         { to: '/admin/book', label: '图书管理' },
-        { to: '/admin/bookadd', label: '新增图书' },
         { to: '/admin/lendlist', label: '借阅管理' },
-        { to: '/admin/repassword', label: '修改密码' },
       ]
     : [
         { to: '/reader/introduce', label: '首页' },
         { to: '/reader/book', label: '图书借阅' },
         { to: '/reader/lendlist', label: '我的借阅' },
-        { to: '/reader/info', label: '个人信息' },
-        { to: '/reader/repassword', label: '修改密码' },
       ],
 )
+
+/** 用户名下拉菜单命令（ia-spec §1.2 / §1.3） */
+function onUserCommand(cmd: string) {
+  if (cmd === 'info') router.push('/reader/info')
+  else if (cmd === 'repassword') router.push(isAdmin.value ? '/admin/repassword' : '/reader/repassword')
+  else if (cmd === 'logout') handleLogout()
+}
 
 function isActive(to: string) {
   return route.path === to || route.path.startsWith(to + '/')
@@ -238,20 +260,26 @@ onBeforeUnmount(() => {
   gap: var(--lib-sp-3);
   flex-shrink: 0;
 }
-.topbar-sep {
-  width: 1px;
-  height: 16px;
-  background: rgba(255, 255, 255, 0.25);
-  flex-shrink: 0;
-}
-.topbar-logout { font-size: 13px; }
-.username {
+
+/* 用户名下拉触发器（ia-spec §1.4）：白字 + caret，hover 白色 14% 圆角 6px */
+.user-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: #fff;
   font-size: 14px;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  outline: none;
   white-space: nowrap;
+  max-width: 180px;
 }
+.user-trigger:hover { background: rgba(255, 255, 255, 0.14); }
+.user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-caret { font-size: 11px; opacity: 0.8; line-height: 1; }
+.dd-ico { margin-right: 6px; }
 
 .page-body {
   position: relative;
@@ -269,7 +297,8 @@ onBeforeUnmount(() => {
   .topbar.is-scrolled { height: 46px; }
   .brand-name { display: none; }
   .nav-link { padding: 6px 8px; font-size: 13px; }
-  .username, .topbar-sep { display: none; }
+  .user-name { display: none; }
+  .user-trigger { padding: 6px; }
   .page-body { padding: 16px 12px; }
   .geo { display: none; }
 }

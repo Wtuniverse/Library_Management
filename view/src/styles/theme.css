@@ -242,3 +242,29 @@ a:hover { color: var(--lib-primary-strong); }
 .auth-form .el-form-item { margin-bottom: var(--lib-sp-4); }
 .el-table .overdue-row,
 .el-table tr.overdue-row { color: #c45656; }
+
+/* ---------- ia-spec §1.4 用户下拉菜单（el-dropdown） ---------- */
+.el-dropdown-menu { border-radius: var(--lib-r-md); box-shadow: var(--lib-shadow-2); padding: var(--lib-sp-1) 0; }
+.el-dropdown-menu__item { height: 36px; line-height: 36px; font-size: 14px; color: var(--lib-text-2); padding: 0 var(--lib-sp-4); }
+.el-dropdown-menu__item:hover,
+.el-dropdown-menu__item:focus { background: var(--lib-primary-weak); color: var(--lib-primary); }
+.el-dropdown-menu__item--danger,
+.el-dropdown-menu__item.lib-danger { color: var(--lib-danger); }
+.el-dropdown-menu__item.lib-danger:hover,
+.el-dropdown-menu__item.lib-danger:focus { background: var(--lib-danger-bg); color: var(--lib-danger); }
+.el-dropdown-menu__item--divided { margin-top: var(--lib-sp-1); }
+.el-dropdown-menu__item--divided::before { background: var(--lib-border-1); }
+
+/* ---------- ia-spec §4 子页页头（返回链接 + 页标题） ---------- */
+.page-head--sub { display: flex; flex-direction: column; align-items: flex-start; gap: var(--lib-sp-1); }
+.lib-back {
+  align-self: flex-start;
+  padding: 0;
+  height: 28px;
+  color: var(--lib-text-3);
+  font-size: var(--lib-font-sub);
+  border: none;
+  background: transparent;
+}
+.lib-back:hover { color: var(--lib-primary); background: transparent; }
+.lib-back:focus-visible { outline: var(--lib-ring); border-radius: var(--lib-r-sm); }

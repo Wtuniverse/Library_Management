@@ -1,10 +1,9 @@
 <template>
   <div class="page">
-    <div class="page-head">
-      <div class="page-head-main">
-        <h2 class="page-title">新增图书</h2>
-        <p class="page-hint">填写图书信息并提交，ISBN 重复会被拒绝</p>
-      </div>
+    <div class="page-head page-head--sub">
+      <el-button class="lib-back" text @click="goBack">← 返回图书管理</el-button>
+      <h2 class="page-title">新增图书</h2>
+      <p class="page-hint">填写图书信息并提交，ISBN 重复会被拒绝</p>
     </div>
 
     <el-card shadow="never" class="form-card fx-hover-lift">
@@ -34,6 +33,15 @@
           <el-input-number v-model="form.number" :min="0" :step="1" :precision="0" style="width: 100%" />
         </el-form-item>
 
+        <el-alert
+          v-if="formError"
+          type="error"
+          :closable="false"
+          show-icon
+          :title="formError"
+          class="form-error"
+        />
+
         <el-form-item>
           <el-button type="primary" :loading="submitting" native-type="submit">保存并新增</el-button>
           <el-button class="lib-btn-ghost" @click="resetForm">重置</el-button>
@@ -54,6 +62,7 @@ import {
   ElInput,
   ElInputNumber,
   ElButton,
+  ElAlert,
   ElMessage,
 } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -63,6 +72,12 @@ import { extractErrorMessage } from '../../api/client'
 const router = useRouter()
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
+const formError = ref('')
+
+function goBack() {
+  if (window.history.state?.back) router.back()
+  else router.push('/admin/book')
+}
 
 const form = reactive({
   name: '',
@@ -111,6 +126,7 @@ async function submitForm() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   submitting.value = true
+  formError.value = ''
   try {
     await createBook({
       name: form.name,
@@ -122,8 +138,10 @@ async function submitForm() {
     })
     ElMessage.success('新增图书成功')
     resetForm()
+    router.push('/admin/book')
   } catch (err) {
-    ElMessage.error(extractErrorMessage(err, '新增图书失败'))
+    formError.value = extractErrorMessage(err, '新增图书失败')
+    ElMessage.error(formError.value)
   } finally {
     submitting.value = false
   }
@@ -133,4 +151,5 @@ async function submitForm() {
 <style scoped>
 .page { width: 100%; max-width: 720px; margin: 0 auto; }
 .form-card { border-radius: var(--lib-r-md); }
+.form-error { margin-bottom: var(--lib-sp-3); }
 </style>

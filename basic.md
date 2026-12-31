@@ -25,7 +25,10 @@
 
 ## 正确操作
 
-- 后端验收：`cd control && node --test`（exit 0 = 通过；40 tests）
+- 后端验收：`cd control && node --test`（exit 0 = 通过；48 tests）
+- 单端口（平时用）：`npm run build` 后 `npm start` → 打开 http://localhost:5000（后端托管 view/dist；SPA fallback 只认 GET+Accept text/html 且非 /api/非旧别名）
+- 开发双进程：`npm run dev`（= `node dev.js --dev`，vite :5173 + 后端 :5000）；单端口快捷：`node dev.js` / `npm run single`
+- 单端口静态托管在 `control/lib/static.js`（express.static + fallback + 缓存头 + 缺 dist 中文提示页）；测试用 `STATIC_DIR` 指向临时 dist
 - 前端验收：`cd view && npx vue-tsc --build --force`（0 error）+ `npx vite build`（exit 0）—— 2025-12-31 实测
 - 前端 req 统一 `import client from '@/api/client'`（不直接 axios/fetch）；登录 `saveSession(token, role)` 写 jwt+role，退出 `clearSession()`
 - 前端页面都有 loading / 空态 / 失败提示（el-table empty-text、el-alert+重新加载、ElMessage.error(err.response.data.error)）
@@ -45,3 +48,5 @@
 
 - `curl -s localhost:5000/api/books | python3 -m json.tool | head` 快速冒烟
 - `lsof -nP -i :5000` 看谁在占 5000 端口
+
+- IA 重构（docs/ia-spec.md，覆盖 design-spec §11.3 导航）：一级导航仅 3 项；账户项进用户名 el-dropdown（管理端下拉无个人信息）；introduce=个人工作台（真实 GET /api/lends/my 摘要，失败→FxEmpty）；R1 列表页 alert 在 toolbar 后 card 前；R3 子页 .page-head--sub + .lib-back 返回；R4 登录页跨端链接降级文字链 —— 2025-12-31。

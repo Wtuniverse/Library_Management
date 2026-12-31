@@ -66,7 +66,8 @@
 | `lib/routes/` | `auth.js` / `books.js` / `lends.js` / `legacy.js`（旧路径兼容） |
 | `lib/middleware/auth.js` | `signToken` / `requireAuth` / `requireAdmin` / `optionalAuth`（JWT 7 天，role: reader\|admin） |
 | `lib/services/lends.js` | 借阅状态机纯领域函数 `createLend` 等（新/旧借书接口共用） |
-| `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据 |
+| `lib/static.js` | 单端口托管 `view/dist`：static + SPA fallback（GET+text/html）；assets 长缓存 / index.html no-cache；缺 dist → 200 中文提示页；`STATIC_DIR` 可覆盖（测试） |
+| `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据；`static.test.js` 用临时 dist |
 | `scripts/migrate.js` | 一次性迁移脚本（幂等）：旧 lend_list → id/status/dueDate/returnedAt/renewCount |
 | `data/users.json` | 读者用户（bcrypt 密码） |
 | `data/admins.json` | 管理员（username/password/securityCode） |
@@ -89,6 +90,8 @@
 | `src/router/index.ts` | 路由表（6 组路径保留）+ 守卫（未登录→对应登录页；role 不匹配→对应登录页） |
 | `src/assets/` | `main.css`（全局重置/字体/防横向溢出）、logo |
 | `src/styles/` | 设计规范落地（docs/design-spec.md）：`tokens.css`（--lib-* 中性 token + .theme-reader/.theme-admin 两套皮肤）、`theme.css`（EP 变量覆盖 + 按钮/表格/标签/表单/弹窗/卡片精修）|
+| `docs/ia-spec.md` | 信息架构规范 v1（覆盖 design-spec §11.3 导航）：一级导航 3 项 + 用户名 el-dropdown；工作台；R1-R4 |
+| `src/components/AppLayout.vue` | 顶部导航：一级 3 项（读者 首页/图书借阅/我的借阅；管理 工作台/图书管理/借阅管理）+ 用户名 el-dropdown（读者：个人信息/修改密码/退出；管理：修改密码/退出）|
 | `src/fx/` | 特效层：`manager.ts`（全站唯一 rAF 管理器 + reduced-motion 探测）、`ParticleField.vue`（登录页全屏粒子+鼠标连线 Canvas）、`useTilt.ts` / `useReducedMotion.ts` / `useCountUp.ts`、`FxEmpty.vue`（空态插画）、`fx.css`（keyframes + stagger/呼吸/脉动/转场） |
 | `env.d.ts` | vite/client + `*.vue` 模块 shim + `VITE_API_BASE_URL` 类型 |
 
@@ -96,11 +99,14 @@
 
 | 工具 | 作用 |
 |---|---|
-| `cd control && node server.js` | 起后端，:5000 |
+| `cd control && node server.js` | 起后端，:5000（单端口：同时托管 view/dist） |
 | `cd control && node --test` | 后端 API 自动化测试 |
 | `cd view && npx vite dev` | 起前端 dev server |
 | `cd view && npx vue-tsc --build --force` | 前端类型检查 |
 | `cd view && npx vite build` | 前端构建 |
+| `npm run build && npm start` | 单端口生产形态（build 后 :5000 同端口页面+API） |
+| `node dev.js` / `npm run single` | 单端口起后端（默认） |
+| `npm run dev` | 开发双进程：vite :5173 + 后端 :5000（`node dev.js --dev`） |
 
 ## §5 成套文档
 
