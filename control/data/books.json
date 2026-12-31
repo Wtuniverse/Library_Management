@@ -8,7 +8,8 @@
     "price": 35,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787530216835.jpg"
   },
   {
     "bookId": 2,
@@ -19,7 +20,8 @@
     "price": 26.8,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787544138000.jpg"
   },
   {
     "bookId": 3,
@@ -30,7 +32,8 @@
     "price": 15,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787505414709.jpg"
   },
   {
     "bookId": 4,
@@ -41,7 +44,8 @@
     "price": 74.8,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": ""
   },
   {
     "bookId": 5,
@@ -52,7 +56,8 @@
     "price": 68,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787508647357.jpg"
   },
   {
     "bookId": 6,
@@ -63,7 +68,8 @@
     "price": 358.2,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787801656087.jpg"
   },
   {
     "bookId": 7,
@@ -72,9 +78,10 @@
     "publish": "机械工业出版社",
     "isbn": "9787111126768",
     "price": 88,
-    "number": 1,
+    "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787111126768.jpg"
   },
   {
     "bookId": 8,
@@ -85,7 +92,8 @@
     "price": 99.8,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787020125265.jpg"
   },
   {
     "bookId": 9,
@@ -96,7 +104,8 @@
     "price": 60,
     "number": 0,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": ""
   },
   {
     "bookId": 10,
@@ -107,7 +116,8 @@
     "price": 39.5,
     "number": 1,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787530216859.jpg"
   },
   {
     "bookId": 11,
@@ -118,7 +128,8 @@
     "price": 35,
     "number": 1,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": ""
   },
   {
     "bookId": 12,
@@ -129,7 +140,8 @@
     "price": 26,
     "number": 1,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": "covers/9787807023777.jpg"
   },
   {
     "bookId": 13,
@@ -140,7 +152,8 @@
     "price": 12,
     "number": 1,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": ""
   },
   {
     "bookId": 14,
@@ -151,6 +164,7 @@
     "price": 0,
     "number": 1,
     "category": "",
-    "description": ""
+    "description": "",
+    "cover": ""
   }
 ]
