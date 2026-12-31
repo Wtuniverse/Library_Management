@@ -1,0 +1,134 @@
+# record.md —— `Lib-management` 工作区内容地图
+
+> **开工前先读这一份**：它回答「什么在哪个目录、里面有什么、该去哪拿」。
+> 由 `record` skill 维护，与 `basic.md`、`Todo.md` 合称**进展记录三件套**。
+> ⚠️ **目录或交付物一变就改这里**（见 §8）。
+
+## 索引
+
+**按需求跳转**
+
+| 我想找什么 | 去哪 |
+|---|---|
+| 已验证的结论、该怎么操作 | `basic.md` |
+| 待办、进行中、卡在哪 | `Todo.md` |
+| 前后端接口契约 | `docs/api-contract.md` |
+| 后端服务 | §3.1 `control/` |
+| 前端应用 | §3.2 `view/` |
+
+**分节索引**
+
+| 节 | 内容 |
+|---|---|
+| §1 | 进展记录三件套 |
+| §2 | 顶层目录一览 |
+| §3 | 子系统：`control/`（后端）、`view/`（前端） |
+| §4 | 工具与流程 |
+| §5 | 成套文档 |
+| §6 | 常见任务 → 入口 |
+| §7 | 噪音区 / 高成本区 |
+| §8 | 维护约定 |
+
+---
+
+## §1 进展记录三件套
+
+| 文件 | 存什么 | 何时读 |
+|---|---|---|
+| `record.md`（本文件） | 工作区**内容地图 + 索引** | 每次开工前**先读这份** |
+| `basic.md` | 已验证的关键发现、正确操作、备选项 | 按需读 |
+| `Todo.md` | 计划安排：进行中 / 待办 / 已完成 | 推进任务时对照 |
+
+## §2 顶层目录一览
+
+| 路径 | 内容 |
+|---|---|
+| `control/` | 后端：Express + JSON 文件存储（`server.js`、`data/*.json`） |
+| `view/` | 前端：Vue 3 + TS + Element Plus + Vite |
+| `docs/` | 本次改造的文档：`api-contract.md`（前后端唯一事实源） |
+| `library.sql` | 原始 MySQL schema 参考（旧资料，未使用） |
+| `Labs/` | 一个与项目无关的 notebook（历史遗留） |
+| `record.md` / `basic.md` / `Todo.md` | 进展记录三件套 |
+| `README.md` | 项目说明 |
+| `.editorconfig` / `.gitignore` / `.vscode/` | 编辑器与仓库配置 |
+| `package.json` / `package-lock.json` | 根 package（只有 axios 依赖） |
+
+## §3 子系统
+
+### §3.1 `control/` 后端
+
+| 位置 | 内容 |
+|---|---|
+| `server.js` | 入口：`if (require.main === module) app.listen(5000)`；导出 app |
+| `app.js` | 可测试的 express app（`createApp()` + `module.exports = app`） |
+| `store.js` | JSON 数据层：`DATA_DIR` 环境变量可覆盖、原子写（.tmp→rename）、`ensureMigrated()` 迁移 |
+| `lib/routes/` | `auth.js` / `books.js` / `lends.js` / `legacy.js`（旧路径兼容） |
+| `lib/middleware/auth.js` | `signToken` / `requireAuth` / `requireAdmin` / `optionalAuth`（JWT 7 天，role: reader\|admin） |
+| `lib/services/lends.js` | 借阅状态机纯领域函数 `createLend` 等（新/旧借书接口共用） |
+| `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据 |
+| `scripts/migrate.js` | 一次性迁移脚本（幂等）：旧 lend_list → id/status/dueDate/returnedAt/renewCount |
+| `data/users.json` | 读者用户（bcrypt 密码） |
+| `data/admins.json` | 管理员（username/password/securityCode） |
+| `data/books.json` | 14 本书（已补 `category` / `description` 空串） |
+| `data/lend_list.json` | 8 条借阅记录（已迁移：id 1-8、status borrowed、dueDate） |
+| `data/backup-original/` | 迁移前原数据备份（`ls control/data/backup-original/` 可复算） |
+| `data/borrower.json` | 废弃的旧文件，没被 server.js 引用 |
+| `node_modules/` | 已 npm install（express/bcrypt/jsonwebtoken/cors/body-parser 等） |
+
+### §3.2 `view/` 前端
+
+| 位置 | 内容 |
+|---|---|
+| `src/api/` | `client.ts`（唯一 axios 实例：baseURL=env.VITE_API_BASE_URL\|\|localhost:5000、Bearer 拦截器、401 清 token 跳登录）；`auth.ts` / `books.ts` / `lends.ts` / `types.ts` |
+| `src/views/` | 登录页 `index.vue`（读者登录+注册）、`admin_login.vue`（管理员登录+注册）、壳 `reader_main.vue` / `admin_main.vue`（套 AppLayout） |
+| `src/components/AppLayout.vue` | 共享顶部导航（按角色切菜单、用户名、退出登录；响应式） |
+| `src/components/reader/` | 读者端：books / lend_list / info / introduce |
+| `src/components/admin/` | 管理员端：books / bookadd（=books_add 的组件）/ lend_list / introduce |
+| `src/components/repasswd.vue` | 改密码（读者与管理员共用；调 POST /api/auth/change-password） |
+| `src/router/index.ts` | 路由表（6 组路径保留）+ 守卫（未登录→对应登录页；role 不匹配→对应登录页） |
+| `src/assets/` | `main.css`（全局重置/字体/防横向溢出）、logo |
+| `env.d.ts` | vite/client + `*.vue` 模块 shim + `VITE_API_BASE_URL` 类型 |
+
+## §4 工具与流程
+
+| 工具 | 作用 |
+|---|---|
+| `cd control && node server.js` | 起后端，:5000 |
+| `cd control && node --test` | 后端 API 自动化测试 |
+| `cd view && npx vite dev` | 起前端 dev server |
+| `cd view && npx vue-tsc --build --force` | 前端类型检查 |
+| `cd view && npx vite build` | 前端构建 |
+
+## §5 成套文档
+
+| 文件 | 定位 |
+|---|---|
+| `docs/api-contract.md` | **前后端 API 契约**：端点、字段、状态机、验收命令 |
+| `README.md` | 运行说明 |
+
+## §6 常见任务 → 入口
+
+| 任务 | 入口 | 产出 |
+|---|---|---|
+| 改后端接口 | 先读 `docs/api-contract.md`，再 `control/server.js` 及相关模块 | `control/` |
+| 改前端页面 | 先读 `docs/api-contract.md`，再 `view/src/` | `view/` |
+| 跑后端验收 | `cd control && node --test` | 退出码 0 |
+| 跑前端验收 | `cd view && npx vue-tsc --build --force && npx vite build` | 0 error |
+
+## §7 噪音区 / 高成本区（先看再动手）
+
+- **`view/node_modules/`、`control/node_modules/`** —— 依赖目录，**禁止**递归扫。
+- **`view/dist/`** —— 构建产物，可再生。
+- **`Labs/`** —— 旧 notebook，与本项目无关。
+- 交付后**不应存在**的中间产物：临时 `*.tmp`、`control/test/tmp*`。
+
+## §8 维护约定
+
+**必须更新本文件**：
+
+1. 顶层目录或子项目目录**新增 / 改名 / 删除**
+2. 产生**新的交付物**或原件增减
+3. 工具**增删或改名**
+4. 出现新的**高成本 / 禁止扫描**目录（登记到 §7）
+
+**要求**：保持精简 —— **每个条目一行**，只写「有什么、在哪」；结论与坑写在 `basic.md`，进度写在 `Todo.md`。

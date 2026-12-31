@@ -1,58 +1,90 @@
 [
   {
+    "id": 1,
     "bookId": 1,
     "bookname": "大雪中的山庄",
+    "username": "demo1",
     "lendDate": "2024-12-01",
-    "returnDate": "2024-12-11",
-    "username": "demo1"
+    "dueDate": "2024-12-11",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   },
   {
+    "id": 2,
     "bookId": 2,
     "bookname": "三生三世 十里桃花",
+    "username": "demo1",
     "lendDate": "2024-12-01",
-    "returnDate": "2024-12-04",
-    "username": "demo1"
+    "dueDate": "2024-12-04",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   },
   {
+    "id": 3,
     "bookId": 9,
     "bookname": "画的秘密",
+    "username": "demo1",
     "lendDate": "2024-12-07",
-    "returnDate": "2024-12-11",
-    "username": "demo1"
+    "dueDate": "2024-12-11",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   },
   {
+    "id": 4,
     "bookId": 3,
     "bookname": "何以笙箫默",
+    "username": "demo1",
     "lendDate": "2024-12-07",
-    "returnDate": "2024-12-11",
-    "username": "demo1"
+    "dueDate": "2024-12-11",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   },
   {
+    "id": 5,
     "bookId": 5,
     "bookname": "人类简史",
+    "username": "demo1",
     "lendDate": "2024-12-07",
-    "returnDate": "2024-12-19",
-    "username": "demo1"
+    "dueDate": "2024-12-19",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   },
   {
+    "id": 6,
     "bookId": 6,
     "bookname": "明朝那些事儿（1-9）",
+    "username": "demo1",
     "lendDate": "2024-12-07",
-    "returnDate": "2024-12-20",
-    "username": "demo1"
+    "dueDate": "2024-12-20",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   },
   {
+    "id": 7,
     "bookId": 4,
     "bookname": "11处特工皇妃",
+    "username": "demo1",
     "lendDate": "2024-12-07",
-    "returnDate": "2024-12-19",
-    "username": "demo1"
+    "dueDate": "2024-12-19",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   },
   {
+    "id": 8,
     "bookId": 8,
     "bookname": "方向",
+    "username": "demo1",
     "lendDate": "2024-12-07",
-    "returnDate": "2024-12-19",
-    "username": "demo1"
+    "dueDate": "2024-12-19",
+    "status": "borrowed",
+    "returnedAt": null,
+    "renewCount": 0
   }
 ]

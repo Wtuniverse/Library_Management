@@ -1,88 +1,108 @@
 <template>
-  <el-container>
-    <!-- 页头 -->
-    <el-header>
-      <el-row type="flex" justify="space-between" align="middle">
-        <el-col :span="6"><h2>All Books</h2></el-col>
-        <el-col :span="12">
-          <el-input
-            placeholder="Send a book name"
-            v-model="searchWord"
-            clearable
-            @input="searchBooks"
-            class="input-search"
-          />
-        </el-col>
-      </el-row>
-    </el-header>
-    <!-- 主体内容 -->
-    <el-main>
-      <el-table :data="books" style="width: 100%" @row-click="viewDetails">
-        <el-table-column prop="name" label="Name" width="150"></el-table-column>
-        <el-table-column prop="author" label="Author" width="150"></el-table-column>
-        <el-table-column prop="publish" label="Publish" width="150"></el-table-column>
-        <el-table-column prop="isbn" label="ISBN" width="150"></el-table-column>
-        <el-table-column prop="price" label="Price" width="100"></el-table-column>
-        <el-table-column prop="number" label="Number" width="120"></el-table-column>
-        <!-- 新增lend按钮 -->
-        <el-table-column label="Operations">
-          <template #default="scope">
-            <el-button type="primary" @click="showLendModal(scope.row)">Lend</el-button>
+  <div class="page">
+    <div class="page-head">
+      <h2 class="page-title">图书借阅</h2>
+      <p class="page-hint">可借图书列表：点击「借阅」选择应还日期</p>
+    </div>
+
+    <div class="toolbar">
+      <el-input
+        v-model="keyword"
+        placeholder="搜索书名 / 作者 / ISBN"
+        clearable
+        size="large"
+        class="search-input"
+        @keyup.enter="onSearch"
+        @clear="onSearch"
+      >
+        <template #prefix>🔍</template>
+      </el-input>
+      <el-button type="primary" size="large" @click="onSearch">搜索</el-button>
+    </div>
+
+    <el-card shadow="never" class="table-card">
+      <el-table
+        v-loading="loading"
+        :data="books"
+        stripe
+        style="width: 100%"
+        empty-text="暂无图书，换个关键词试试"
+      >
+        <el-table-column prop="name" label="书名" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="author" label="作者" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="publish" label="出版社" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="isbn" label="ISBN" min-width="140" />
+        <el-table-column prop="price" label="价格(¥)" width="90" />
+        <el-table-column prop="number" label="在馆可借" width="100">
+          <template #default="{ row }">
+            <span :class="row.number > 0 ? 'num-ok' : 'num-none'">{{ row.number }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="120" fixed="right">
+          <template #default="{ row }">
+            <el-button
+              type="primary"
+              size="small"
+              :disabled="row.number <= 0"
+              :title="row.number <= 0 ? '无库存' : ''"
+              @click="openLendDialog(row)"
+            >
+              {{ row.number > 0 ? '借阅' : '无库存' }}
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
 
-      <!-- 图书详情弹出框 -->
-      <el-dialog title="Detail" :visible.sync="dialogVisible">
-        <el-form label-width="100px">
-          <el-form-item label="Name">
-            <el-input :value="selectedBook.name" disabled></el-input>
-          </el-form-item>
-          <el-form-item label="Author">
-            <el-input :value="selectedBook.author" disabled></el-input>
-          </el-form-item>
-          <el-form-item label="Publish">
-            <el-input :value="selectedBook.publish" disabled></el-input>
-          </el-form-item>
-          <el-form-item label="ISBN">
-            <el-input :value="selectedBook.isbn" disabled></el-input>
-          </el-form-item>
-          <el-form-item label="Price">
-            <el-input :value="selectedBook.price" disabled></el-input>
-          </el-form-item>
-          <el-form-item label="Number">
-            <el-input :value="selectedBook.number" disabled></el-input>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="showLendModal(selectedBook)">Lend</el-button>
-          </el-form-item>
-        </el-form>
-      </el-dialog>
+      <el-alert
+        v-if="loadError"
+        type="error"
+        :closable="false"
+        show-icon
+        :title="loadError"
+        class="load-error"
+      >
+        <el-button size="small" text @click="fetchBooks">重新加载</el-button>
+      </el-alert>
+    </el-card>
 
-      <!-- 借阅日期选择弹出框 -->
-      <el-dialog title="Choose Return Date" v-model="lendModalVisible" width="500">
-        <el-form label-width="100px">
-          <el-form-item label="Return Date">
-            <el-date-picker
-              v-model="returnDate"
-              type="date"
-              placeholder="Pick a return date"
-              @change="onDateSelected"
-            />
-          </el-form-item>
-        </el-form>
-        <span slot="footer" class="dialog-footer">
-          <el-button @click="lendModalVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="confirmLend">Confirm</el-button>
-        </span>
-      </el-dialog>
-    </el-main>
-  </el-container>
+    <el-dialog
+      v-model="lendDialogVisible"
+      title="借阅图书"
+      width="460px"
+      :close-on-click-modal="false"
+      destroy-on-close
+    >
+      <div class="lend-book-info">
+        <p><strong>书名：</strong>{{ lendingBook?.name }}</p>
+        <p><strong>作者：</strong>{{ lendingBook?.author }}</p>
+        <p><strong>ISBN：</strong>{{ lendingBook?.isbn }}</p>
+        <p><strong>在馆可借：</strong>{{ lendingBook?.number }}</p>
+      </div>
+      <el-form label-width="100px">
+        <el-form-item label="应还日期" required>
+          <el-date-picker
+            v-model="dueDate"
+            type="date"
+            value-format="YYYY-MM-DD"
+            placeholder="请选择应还日期"
+            :disabled-date="disabledDate"
+            style="width: 100%"
+          />
+          <div class="date-hint">默认为今天 +14 天，不能早于今天</div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="lendDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="lending" @click="confirmLend">确认借阅</el-button>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
-<script>
-import { ref, onMounted, computed} from 'vue';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import {
+  ElCard,
   ElTable,
   ElTableColumn,
   ElInput,
@@ -90,196 +110,95 @@ import {
   ElDialog,
   ElForm,
   ElFormItem,
-  ElContainer,
-  ElHeader,
-  ElMain,
-  ElRow,
-  ElCol,
-  ElDatePicker // 添加这一行以注册 ElDatePicker 组件
-} from 'element-plus';
-import axios from 'axios';
-import dayjs from 'dayjs';  // 引入 dayjs 库
+  ElDatePicker,
+  ElAlert,
+  ElMessage,
+} from 'element-plus'
+import { listBooks } from '../../api/books'
+import { createLend, isoDatePlus, todayISO } from '../../api/lends'
+import { extractErrorMessage } from '../../api/client'
+import type { Book } from '../../api/types'
 
-export default {
-  name: 'BookManagement',
-  components: {
-    ElTable,
-    ElTableColumn,
-    ElInput,
-    ElButton,
-    ElDialog,
-    ElForm,
-    ElFormItem,
-    ElContainer,
-    ElHeader,
-    ElMain,
-    ElRow,
-    ElCol,
-    ElDatePicker // 注册 ElDatePicker 组件
-  },
-  setup() {
-    const searchWord = ref('');
-    const books = ref([]);
-    const filteredBooks = computed(() => {
-      if (!searchWord.value) return books.value;
-      return books.value.filter(book =>
-        book.name.toLowerCase().includes(searchWord.value.toLowerCase())
-      );
-    });
-    const dialogVisible = ref(false);
-    const selectedBook = ref({});
-    const lendModalVisible = ref(false);
-    const selectedBookForLend = ref(null);
-    const returnDate = ref(null);
-    const token = localStorage.getItem('jwt');  // Make sure to set token after login
-    const username = ref('');  // State for storing the username
+const keyword = ref('')
+const books = ref<Book[]>([])
+const loading = ref(false)
+const loadError = ref('')
 
-    const searchBooks = () => {
-      // 这里可以根据关键字过滤图书
-      //fetchBooks(); // 这里只是模拟刷新
-    };
+const lendDialogVisible = ref(false)
+const lendingBook = ref<Book | null>(null)
+const dueDate = ref('')
+const lending = ref(false)
 
+function disabledDate(date: Date) {
+  const today = todayISO()
+  const d = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return d < today
+}
 
-const fetchUsername = async () => {
-  if (!token) {
-        console.error('No token found');
-        return;
-      }
-
-      try {
-        const response = await axios.get('http://localhost:5000/api/user/current_user', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        username.value = response.data.username;  // Set the username upon successful API call
-      } catch (error) {
-        console.error('Failed to fetch username:');
-      }
-  };
-
-
-const fetchBooks = async () => {
-    try {
-      const response = await axios.get('http://localhost:5000/api/books');
-      books.value = response.data;
-    } catch (error) {
-      console.error('Error fetching books:', error);
-      alert('An error occurred while fetching the books.');
-    }
-};
-
-const updateSearchWord = (event) => {
-      searchWord.value = event.target.value;
-};
-
-const viewDetails = (row) => {
-      selectedBook.value = { ...row };
-      dialogVisible.value = true;
-};
-
-const showLendModal = async (book) => {
+async function fetchBooks() {
+  loading.value = true
+  loadError.value = ''
   try {
-    const response = await axios.get(`http://localhost:5000/api/check-lend-status?bookId=${book.bookId}`);
-
-    if (response.data.isLent)  {
-      alert('The book is already lent and not returned yet.');
-      return;
-    }
-
-    // 如果没有被借出，设置选中的书籍并显示日期选择器
-    selectedBookForLend.value = book;
-    lendModalVisible.value = true;
-
-  } catch (error) {
-    console.error('Error checking lend status:', error);
-    alert('An error occurred while checking the lend status of the book.');
+    books.value = await listBooks({ q: keyword.value.trim() || undefined })
+  } catch (err) {
+    loadError.value = extractErrorMessage(err, '加载图书列表失败')
+    books.value = []
+  } finally {
+    loading.value = false
   }
-};
+}
 
-    const confirmLend = async () => {
-  if (!selectedBookForLend.value || !returnDate.value) {
-    alert('Please choose the date on which you promise to return the book.');
-    return;
+function onSearch() {
+  fetchBooks()
+}
+
+function openLendDialog(book: Book) {
+  if (book.number <= 0) {
+    ElMessage.warning('该图书无库存，暂时无法借阅')
+    return
   }
+  lendingBook.value = book
+  dueDate.value = isoDatePlus(14)
+  lendDialogVisible.value = true
+}
 
-
-  console.log(returnDate.value)
-
-  // 获取当前日期作为借出日期并转换为 UTC 字符串格式
-  const lendDate = new Date().toISOString().split('T')[0];
-
-  // 将用户选择的还书日期转换为 UTC 字符串格式
-  const returnDateUTC = new Date(returnDate.value.getTime() - returnDate.value.getTimezoneOffset() * 60000)
-    .toISOString()
-    .split('T')[0];
-
-  console.log(returnDateUTC)
-
-    // 检查还书日期是否早于借出日期
-  if (returnDateUTC < lendDate) {
-    alert('The return date cannot be earlier than the lend date.');
-    return;
+async function confirmLend() {
+  if (!lendingBook.value) return
+  if (!dueDate.value) {
+    ElMessage.warning('请选择应还日期')
+    return
   }
+  if (dueDate.value < todayISO()) {
+    ElMessage.warning('应还日期不能早于今天')
+    return
+  }
+  lending.value = true
   try {
-    const response = await axios.post('http://localhost:5000/api/lend', {
-      bookId: selectedBookForLend.value.bookId,
-      bookname: selectedBookForLend.value.name,
-      lendDate: lendDate,
-      returnDate: returnDateUTC,
-      username: username.value
-    });
-    console.log('Lend successful!');
-    lendModalVisible.value = false; // 关闭借阅模态框
-  } catch (error) {
-    console.error('Error lending book:', error);
+    await createLend(lendingBook.value.bookId, dueDate.value)
+    ElMessage.success('借阅成功')
+    lendDialogVisible.value = false
+    await fetchBooks()
+  } catch (err) {
+    ElMessage.error(extractErrorMessage(err, '借阅失败'))
+  } finally {
+    lending.value = false
   }
-};
+}
 
-    const onDateSelected = (date) => {
-      console.log('Selected return date:', date);
-    };
-
-
-
-
-    onMounted(() => {
-      fetchBooks();
-      fetchUsername();  // Fetch username when the component is mounted
-    });
-
-    return {
-      searchWord,
-      searchBooks,
-      books: filteredBooks,
-      dialogVisible,
-      selectedBook,
-      updateSearchWord,
-      viewDetails,
-      lendModalVisible,
-      selectedBookForLend,
-      showLendModal,
-      returnDate,
-      onDateSelected,
-      confirmLend
-    };
-  }
-};
+onMounted(fetchBooks)
 </script>
 
 <style scoped>
-.el-row{
-  background-color:rgba(255, 255, 255, 0.8);
-}
-.input-search {
-  width: 300px;
-}
-
-.el-header {
-  padding: 30px 0; /* 增加顶部和底部的内边距 */
-}
-
-.el-main {
-  padding-top: 30px; /* 增加顶部的内边距 */
-}
+.page { width: 100%; }
+.page-head { margin-bottom: 12px; }
+.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
+.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.search-input { flex: 1 1 260px; max-width: 420px; }
+.table-card { border-radius: 10px; }
+.num-ok { color: #67c23a; font-weight: 600; }
+.num-none { color: #f56c6c; font-weight: 600; }
+.load-error { margin-top: 12px; }
+.lend-book-info p { margin: 4px 0; font-size: 14px; }
+.date-hint { font-size: 12px; color: #8a94a6; margin-top: 4px; }
 </style>

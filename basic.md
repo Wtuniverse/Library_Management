@@ -1,0 +1,42 @@
+# basic — 关键发现 + 正确操作 + 备选项
+
+> 由 record skill 维护。**保持精简**。
+> **本工作区口径：不写"避坑点/不要做什么"，改成"正确操作 + 备选项"，正着写该怎么做。备选项使用前必须先询问用户。**
+> 目录与文件地图见同目录 `record.md`。
+
+## 关键发现
+
+- 旧后端 4 处运行时 bug —— 审计确认：`PUT /api/book/:id` 引用未定义 `bookId`、`bookrId` 拼写错；生成 borrowerId 用 `bookId+1`；回库存时拿 borrowerId 当 bookId 查书（2025-12-31）。**已根治**：重写为 lib/routes/{auth,books,lends,legacy}.js，借阅记录用自增 id 主键，回库存用记录里的 bookId。
+- 借阅「在借」判定看显式 status 字段，不看日期 —— 旧 lend_list.json 的 returnDate 是应还日、早于今天但书并未归还（2025-12-31 审计）。
+- 迁移裁定（Lead）：8 条旧 lend 记录 status 一律 `borrowed`（无归还证据不猜 returned）→ 迁移后全显示逾期；dueDate=原 returnDate；id=1..8 按数组序 —— 依据：旧 returnDate 是应还日期不是归还日期，domain.md L15（2025-12-31）。
+- 前端全局写死 `http://localhost:5000`；Vue2 语法 `:visible.sync` / `slot="footer"` 在 Vue3 无效；退出登录删 `token` 但实际存的是 `jwt` —— 2025-12-31 审计确认。**已根治**：17 处收口到 `view/src/api/client.ts` 一个 baseURL；vue3 语法全改；`clearSession` 删 jwt+role。
+- `view/src/router/index.ts` import 'path' 但未用 → vue-tsc 报错；`.vue` 无 shim → 一堆 TS7016 —— 2025-12-31 基线实测。**已根治**：删 path import；`env.d.ts` 加 `*.vue` shim，tsc 从 21 error → 0。
+- 前端 API 层在 `view/src/api/`：client（baseURL env.VITE_API_BASE_URL||localhost:5000、Bearer 拦截器、401 清 token 跳登录）+ auth/books/lends/types —— 2025-12-31 落盘，`grep -rn localhost:5000 view/src` 只剩 client.ts 两处。
+- 前端路由守卫：`router.beforeEach` 读 localStorage jwt+role：未登录 /reader/* → `/`，/admin/* → `/admin_login`；role 不匹配 → 对应登录页 —— 2025-12-31 CDP 实测。
+- 前端日期工具：逾期判定 `status==='borrowed' && dueDate < today`、逾期天数、默认应还日期 today+14 —— 在 `view/src/api/lends.ts`（2025-12-31）。
+
+- Element Plus 默认英文 locale → 内置文案（input-number 校验、日期选择器、空态）会是英文 —— 已修：`main.ts` 里 `app.use(ElementPlus, { locale: zhCn })`（`element-plus/es/locale/lang/zh-cn`），2025-12-31 e2e 发现并确认。
+- `/api/books` 无 page 时后端返回 `{items,total,page,pageSize}` 对象（不是契约原本写的数组）→ 契约已改为此形态，前端 `listBooks` 用 `Array.isArray(d)? d : d.items` 两种都兼容（2025-12-31）。
+
+## 正确操作
+
+- 后端验收：`cd control && node --test`（exit 0 = 通过；40 tests）
+- 前端验收：`cd view && npx vue-tsc --build --force`（0 error）+ `npx vite build`（exit 0）—— 2025-12-31 实测
+- 前端 req 统一 `import client from '@/api/client'`（不直接 axios/fetch）；登录 `saveSession(token, role)` 写 jwt+role，退出 `clearSession()`
+- 前端页面都有 loading / 空态 / 失败提示（el-table empty-text、el-alert+重新加载、ElMessage.error(err.response.data.error)）
+- 起前端：`cd view && npx vite dev`
+- 起后端：`cd control && node server.js`（:5000）；端口被 AirPlay 占了就 `PORT=5123 node server.js`，前端配 `VITE_API_BASE_URL=http://localhost:5123`
+- 后端测试用临时目录：`DATA_DIR` 环境变量（test/support/fixtures.js 在 require app 前设置）；真 data 不动
+- 契约唯一事实源：`docs/api-contract.md`
+- 改数据结构前先备份原文件到 `control/data/backup-original/`，迁移时创建（已建，5 个 json）
+- 数据迁移可重跑：`cd control && node scripts/migrate.js`（幂等）
+- 旧路径兼容在 `control/lib/routes/legacy.js`（薄转发，规则复用 lib/services/lends.js）
+
+## 备选项（需先问用户）
+
+- 换真数据库（sqlite / mongo）—— 代价是启动方式要变【未经用户同意不得启用】
+
+## 提效经验
+
+- `curl -s localhost:5000/api/books | python3 -m json.tool | head` 快速冒烟
+- `lsof -nP -i :5000` 看谁在占 5000 端口

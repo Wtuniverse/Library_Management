@@ -1,150 +1,75 @@
 <template>
-  <div class="reader-info">
-    <!-- 显示操作结果的提示框 -->
-    <el-alert
-      v-if="message"
-      :type="messageType"
-      :title="message"
-      show-icon
-      closable
-      @close="message = ''"
-    />
+  <div class="page">
+    <div class="page-head">
+      <h2 class="page-title">个人信息</h2>
+      <p class="page-hint">来自当前登录账号（GET /api/auth/me）</p>
+    </div>
 
-    <el-card class="reader-card" shadow="always">
-      <div slot="header" class="clearfix">
-        <span>My info</span>
-        <el-button @click="editMode = !editMode" :type="editMode ? 'danger' : 'primary'" class="edit-btn" size="mini">
-          {{ editMode ? 'cancel' : 'edit' }}
-        </el-button>
-      </div>
+    <el-card v-loading="loading" shadow="never" class="info-card">
+      <el-alert
+        v-if="loadError"
+        type="error"
+        :closable="false"
+        show-icon
+        :title="loadError"
+        class="load-error"
+      >
+        <el-button size="small" text @click="fetchInfo">重新加载</el-button>
+      </el-alert>
 
-      <el-form :model="readerInfo" v-if="!editMode" label-width="120px">
-        <el-form-item label="ID">
-          <span>{{ readerInfo.readerId }}</span>
-        </el-form-item>
-        <el-form-item label="Name">
-          <span>{{ readerInfo.name }}</span>
-        </el-form-item>
-        <el-form-item label="Sex">
-          <span>{{ readerInfo.sex }}</span>
-        </el-form-item>
-        <el-form-item label="Birth">
-          <span>{{ readerInfo.birth }}</span>
-        </el-form-item>
-        <el-form-item label="Address">
-          <span>{{ readerInfo.address }}</span>
-        </el-form-item>
-        <el-form-item label="Phone">
-          <span>{{ readerInfo.phone }}</span>
-        </el-form-item>
-      </el-form>
+      <el-descriptions v-else :column="1" border>
+        <el-descriptions-item label="用户名">{{ info.username || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="角色">
+          <el-tag size="small" type="success">{{ roleLabel }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="姓名">{{ info.name || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="邮箱">{{ info.email || '—' }}</el-descriptions-item>
+      </el-descriptions>
 
-      <!-- 编辑模式下显示表单 -->
-      <el-form v-else :model="readerInfo" label-width="120px">
-        <el-form-item label="ID">
-          <el-input v-model="readerInfo.readerId" disabled></el-input>
-        </el-form-item>
-        <el-form-item label="Name">
-          <el-input v-model="readerInfo.name" placeholder="Please send your name"></el-input>
-        </el-form-item>
-        <el-form-item label="Sex">
-          <el-select v-model="readerInfo.sex" placeholder="Choose your sex">
-            <el-option label="Male" value="Male"></el-option>
-            <el-option label="Female" value="Female"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="Birth">
-          <el-date-picker v-model="readerInfo.birth" type="date" placeholder="Choose your birth"></el-date-picker>
-        </el-form-item>
-        <el-form-item label="Address">
-          <el-input v-model="readerInfo.address" placeholder="Please send your address"></el-input>
-        </el-form-item>
-        <el-form-item label="Phone">
-          <el-input v-model="readerInfo.phone" placeholder="Please send your phone number"></el-input>
-        </el-form-item>
-      </el-form>
-
-      <div class="action-buttons" v-if="editMode">
-        <el-button type="primary" @click="updateInfo">Save</el-button>
+      <div class="actions">
+        <el-button type="primary" @click="router.push('/reader/repassword')">修改密码</el-button>
+        <el-button @click="fetchInfo">刷新</el-button>
       </div>
     </el-card>
   </div>
 </template>
 
-<script>
-import { ref } from 'vue';
-import { ElCard, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton, ElDatePicker, ElAlert } from 'element-plus';
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElCard, ElDescriptions, ElDescriptionsItem, ElTag, ElAlert, ElButton } from 'element-plus'
+import { me } from '../../api/auth'
+import { extractErrorMessage } from '../../api/client'
+import type { UserInfo } from '../../api/types'
 
-export default {
-  name: 'ReaderInfo',
-  components: {
-    ElCard, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton, ElDatePicker, ElAlert
-  },
-  setup() {
-    const editMode = ref(false);  // 是否处于编辑模式
-    const message = ref('');      // 操作信息提示
-    const messageType = ref('success'); // 提示框类型（成功/失败）
+const router = useRouter()
+const loading = ref(false)
+const loadError = ref('')
+const info = ref<UserInfo>({ username: '', role: 'reader' })
 
-    // 用户个人信息（模拟数据）
-    const readerInfo = ref({
-      readerId: '123456',
-      name: 'kzy',
-      sex: '男',
-      birth: '1990-01-01',
-      address: '北京市朝阳区',
-      phone: '12345678901'
-    });
+const roleLabel = computed(() => (info.value.role === 'admin' ? '管理员' : '读者'))
 
-    // 更新信息
-    const updateInfo = () => {
-      // 模拟保存数据的操作
-      // 这里可以替换为实际的 API 调用
-      message.value = '个人信息已更新成功！';
-      messageType.value = 'success';
-      editMode.value = false;
-    };
-
-    // 取消编辑
-    const cancelEdit = () => {
-      // 取消编辑时恢复初始值
-      message.value = '编辑已取消。';
-      messageType.value = 'warning';
-      editMode.value = false;
-    };
-
-    return {
-      readerInfo,
-      editMode,
-      message,
-      messageType,
-      updateInfo,
-      cancelEdit
-    };
+async function fetchInfo() {
+  loading.value = true
+  loadError.value = ''
+  try {
+    info.value = await me()
+  } catch (err) {
+    loadError.value = extractErrorMessage(err, '加载个人信息失败')
+  } finally {
+    loading.value = false
   }
-};
+}
+
+onMounted(fetchInfo)
 </script>
 
 <style scoped>
-.reader-info {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.reader-card {
-  margin-top: 20px;
-}
-
-.edit-btn {
-  float: right;
-}
-
-.action-buttons {
-  margin-top: 20px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.el-alert {
-  margin-bottom: 20px;
-}
+.page { width: 100%; max-width: 680px; margin: 0 auto; }
+.page-head { margin-bottom: 12px; }
+.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
+.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
+.info-card { border-radius: 10px; }
+.load-error { margin-bottom: 12px; }
+.actions { margin-top: 16px; display: flex; gap: 10px; }
 </style>

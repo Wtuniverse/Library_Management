@@ -1,138 +1,178 @@
 <template>
-  <div>
-    <div id="header" ref="header"></div>
+  <div class="page">
+    <div class="page-head">
+      <h2 class="page-title">我的借阅</h2>
+      <p class="page-hint">在借的图书可以「归还」或「续借」</p>
+    </div>
 
-    <el-alert
-      v-if="errorMessage"
-      title="Error"
-      type="error"
-      :closable="false"
-      class="mb-4"
-    >
-      {{ errorMessage }}
-    </el-alert>
+    <div class="toolbar">
+      <el-radio-group v-model="statusFilter" size="default" @change="fetchLends">
+        <el-radio-button label="">全部</el-radio-button>
+        <el-radio-button label="borrowed">在借</el-radio-button>
+        <el-radio-button label="returned">已归还</el-radio-button>
+        <el-radio-button label="overdue">逾期</el-radio-button>
+      </el-radio-group>
+    </div>
 
-    <el-card>
-      <div slot="header">
-        <span>My lend list</span>
-      </div>
-      <el-table :data="loanLogs" style="width: 800px" stripe>
-        <el-table-column label="Book ID" prop="bookId" />
-        <el-table-column label="Book Name" prop="bookname" />
-        <el-table-column label="Lend Date" prop="lendDate" />
-        <el-table-column label="Promised Return Date" prop="returnDate" />
-        <el-table-column label="Situation">
+    <el-card shadow="never" class="table-card">
+      <el-table
+        v-loading="loading"
+        :data="records"
+        stripe
+        style="width: 100%"
+        empty-text="暂无借阅记录"
+        :row-class-name="rowClass"
+      >
+        <el-table-column prop="id" label="记录编号" width="90" />
+        <el-table-column prop="bookname" label="书名" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="lendDate" label="借出日期" width="120" />
+        <el-table-column prop="dueDate" label="应还日期" width="120" />
+        <el-table-column label="状态" width="120">
           <template #default="{ row }">
-
-            <span v-if=" isOverdue(row)">Overdue</span>
-            <span v-else>Lending</span>
+            <el-tag :type="stateTag(row)" effect="light" size="small">{{ stateLabel(row) }}</el-tag>
+            <div v-if="stateOf(row) === 'overdue'" class="overdue-days">
+              逾期 {{ overdueDays(row) }} 天
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="续借次数" width="90">
+          <template #default="{ row }">{{ row.renewCount ?? 0 }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="170" fixed="right">
+          <template #default="{ row }">
+            <template v-if="row.status === 'borrowed'">
+              <el-button size="small" type="success" @click="handleReturn(row)">归还</el-button>
+              <el-button
+                size="small"
+                type="primary"
+                :disabled="row.renewCount >= 2"
+                :title="row.renewCount >= 2 ? '续借已达上限（2 次）' : ''"
+                @click="handleRenew(row)"
+              >
+                续借
+              </el-button>
+            </template>
+            <span v-else class="muted">已于 {{ row.returnedAt || '—' }} 归还</span>
           </template>
         </el-table-column>
       </el-table>
+
+      <el-alert
+        v-if="loadError"
+        type="error"
+        :closable="false"
+        show-icon
+        :title="loadError"
+        class="load-error"
+      >
+        <el-button size="small" text @click="fetchLends">重新加载</el-button>
+      </el-alert>
     </el-card>
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue';
-import { ElAlert, ElTable, ElTableColumn, ElCard } from 'element-plus';
-import 'element-plus/dist/index.css';
-import dayjs from 'dayjs';  // 引入 dayjs 库
-import axios from 'axios';
-import router from '@/router';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import {
+  ElCard,
+  ElTable,
+  ElTableColumn,
+  ElButton,
+  ElTag,
+  ElAlert,
+  ElRadioGroup,
+  ElRadioButton,
+  ElMessage,
+  ElMessageBox,
+} from 'element-plus'
+import { myLends, overdueDays, recordState, renewLend, returnLend } from '../../api/lends'
+import type { LendStatusFilter } from '../../api/lends'
+import { extractErrorMessage } from '../../api/client'
+import type { LendRecord } from '../../api/types'
 
+const records = ref<LendRecord[]>([])
+const loading = ref(false)
+const loadError = ref('')
+const statusFilter = ref<LendStatusFilter | ''>('')
 
-const username = ref('');  // State for storing the username
-const token = localStorage.getItem('jwt');  // Make sure to set token after login
+function stateOf(row: LendRecord) {
+  return recordState(row)
+}
+function stateLabel(row: LendRecord) {
+  const s = stateOf(row)
+  return s === 'returned' ? '已归还' : s === 'overdue' ? '逾期' : '在借'
+}
+function stateTag(row: LendRecord) {
+  const s = stateOf(row)
+  return s === 'returned' ? 'info' : s === 'overdue' ? 'danger' : 'success'
+}
+function rowClass({ row }: { row: LendRecord }) {
+  return stateOf(row) === 'overdue' ? 'overdue-row' : ''
+}
 
-
-export default {
-  name: 'LoanLog',
-  setup() {
-    const loanLogs = ref([]);
-    const errorMessage = ref('');
-
-     // 判断是否超期
-     const isOverdue = (log) => {
-      const currentTime = dayjs();
-      const lendDate = dayjs(log.returnDate);
-      const loanPeriod = 0; // 假设借期为30天
-      return currentTime.diff(lendDate, 'day') > loanPeriod;
-    };
-
-
-
-
-
-
-// Function to fetch username from the backend
-const fetchUsername = async () => {
-  if (!token) {
-    console.error('No token found');
-    return;
-  }
-
+async function fetchLends() {
+  loading.value = true
+  loadError.value = ''
   try {
-    const response = await axios.get('http://localhost:5000/api/user/current_user', {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
-    });
-    username.value = response.data.username;  // Set the username upon successful API call
-  } catch (error) {
-    console.error('Failed to fetch username:');
+    records.value = await myLends(statusFilter.value || undefined)
+  } catch (err) {
+    loadError.value = extractErrorMessage(err, '加载借阅记录失败')
+    records.value = []
+  } finally {
+    loading.value = false
   }
-};
+}
 
-
-// 加载借还日志
-const loadLoanLogs = async () => {
-  if (!username) {
-    console.error('Username is required to fetch loan logs.');
-    return;
-  }
-
+async function handleReturn(row: LendRecord) {
   try {
-    const response = await fetch(`http://localhost:5000/api/user_lend_list?username=${username.value}`);
-    console.log(response);
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const data = await response.json();
-    loanLogs.value = data;  // Assuming loanLogs is a ref or reactive variable
-  } catch (error) {
-    console.error('Error fetching lend list:', error);
-    errorMessage.value = 'Failed to load loan logs.';
+    await ElMessageBox.confirm(`确认归还《${row.bookname}》吗？`, '确认归还', {
+      confirmButtonText: '确认归还',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+  } catch {
+    return
   }
-};
-
-    // 动态加载头部内容
-onMounted(async () => {
-  const header = document.querySelector('#header');
-  if (header) {
-    header.innerHTML = '<h1>Lend Lists</h1>';
+  try {
+    await returnLend(row.id)
+    ElMessage.success('归还成功')
+    await fetchLends()
+  } catch (err) {
+    ElMessage.error(extractErrorMessage(err, '归还失败'))
   }
-  await fetchUsername();  // Fetch username when the component is mounted
-  await loadLoanLogs();
-});
+}
 
-return {
-  loanLogs,
-  isOverdue,
-  errorMessage,
-};
-},
-};
+async function handleRenew(row: LendRecord) {
+  try {
+    await ElMessageBox.confirm(
+      `续借《${row.bookname}》将把应还日期延长 14 天（当前已续借 ${row.renewCount ?? 0} 次）。`,
+      '确认续借',
+      { confirmButtonText: '确认续借', cancelButtonText: '取消', type: 'info' },
+    )
+  } catch {
+    return
+  }
+  try {
+    await renewLend(row.id)
+    ElMessage.success('续借成功')
+    await fetchLends()
+  } catch (err) {
+    ElMessage.error(extractErrorMessage(err, '续借失败'))
+  }
+}
+
+onMounted(fetchLends)
 </script>
 
 <style scoped>
-#header {
-  text-align: center;
-  margin-bottom: 20px;
-  background-color:rgba(255, 255, 255, 0.8);
-}
-
-.el-alert {
-  margin-bottom: 20px;
-}
+.page { width: 100%; }
+.page-head { margin-bottom: 12px; }
+.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
+.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
+.toolbar { margin-bottom: 12px; }
+.table-card { border-radius: 10px; }
+.load-error { margin-top: 12px; }
+.overdue-days { color: #f56c6c; font-size: 12px; font-weight: 600; }
+.muted { color: #909399; font-size: 12px; }
+:deep(.overdue-row) { color: #c45656; }
 </style>

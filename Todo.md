@@ -1,0 +1,20 @@
+# Todo
+
+> 由 record skill 维护。只写可执行条目；完成后移到「已完成」并标日期。
+> 目录与文件地图见同目录 `record.md`。
+
+## 进行中
+
+## 待办
+
+## 已完成
+
+- [x] 整体验证：tsc exit 0 + vite build exit 0 + playwright e2e 全流程（注册→登录→书目→借阅→续借→归还→管理员页→375px 无溢出）（2025-12-31）
+- [x] README 重写 + docs/api-contract.md 修订（/api/books 无 page 返回对象）、record 三件套、复盘（2025-12-31）
+- [x] 修 Element Plus 中文 locale（main.ts `app.use(ElementPlus, { locale: zhCn })`）—— e2e 发现内置校验文案是英文（2025-12-31）
+- [x] 前端：按 docs/api-contract.md 重做 view/（api 层+守卫+共享布局+中文页面，tsc 0 error / build exit 0）（2025-12-31）
+- [x] 后端：按 docs/api-contract.md 重写 control/（app+store+lib+routes+test，40 tests 全绿）（2025-12-31）
+- [x] 数据迁移：lend_list 加 id/status/dueDate（备份 data/backup-original/）（2025-12-31）
+- [x] 审计现有前后端缺陷并固化基线（2025-12-31）
+- [x] 定稿 docs/api-contract.md 前后端契约（2025-12-31）
+- [x] 建 web-fullstack 专家卡 + record 三件套（2025-12-31）

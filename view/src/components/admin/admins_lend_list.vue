@@ -1,143 +1,183 @@
 <template>
-  <div>
-    <!-- Header部分 -->
-    <div id="header" ref="header"></div>
+  <div class="page">
+    <div class="page-head">
+      <h2 class="page-title">借阅管理</h2>
+      <p class="page-hint">全部借阅记录：可按状态筛选，可「归还」或「删除」</p>
+    </div>
 
-    <!-- 提示信息 -->
-    <el-alert
-      v-if="successMessage"
-      title="Success"
-      type="success"
-      :closable="false"
-      class="mb-4"
-    >
-      {{ successMessage }}
-    </el-alert>
+    <div class="toolbar">
+      <el-input
+        v-model="keyword"
+        placeholder="搜索书名 / 用户名"
+        clearable
+        class="search-input"
+        size="large"
+        @keyup.enter="fetchLends"
+        @clear="fetchLends"
+      >
+        <template #prefix>🔍</template>
+      </el-input>
+      <el-radio-group v-model="statusFilter" @change="fetchLends">
+        <el-radio-button label="">全部</el-radio-button>
+        <el-radio-button label="borrowed">在借</el-radio-button>
+        <el-radio-button label="returned">已归还</el-radio-button>
+        <el-radio-button label="overdue">逾期</el-radio-button>
+      </el-radio-group>
+      <el-button size="large" @click="fetchLends">刷新</el-button>
+    </div>
 
-    <el-alert
-      v-if="errorMessage"
-      title="Error"
-      type="error"
-      :closable="false"
-      class="mb-4"
-    >
-      {{ errorMessage }}
-    </el-alert>
-
-    <!-- 借还日志表格 -->
-    <el-card>
-      <div slot="header">
-        <span>All Borrowed Books</span>
-      </div>
-      <el-table :data="loanLogs" style="width: 800px" stripe>
-        <el-table-column label="Book ID" prop="bookId" />
-        <el-table-column label="Book Name" prop="bookname" />
-        <el-table-column label="Borrower" prop="username" />
-        <el-table-column label="Lend Date" prop="lendDate" />
-        <el-table-column label="Promised Back Date" prop="returnDate" />
-        <el-table-column label="Situation">
+    <el-card shadow="never" class="table-card">
+      <el-table
+        v-loading="loading"
+        :data="records"
+        stripe
+        style="width: 100%"
+        empty-text="暂无借阅记录"
+      >
+        <el-table-column prop="id" label="编号" width="70" />
+        <el-table-column prop="bookname" label="书名" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="username" label="借阅人" width="110" />
+        <el-table-column prop="lendDate" label="借出日期" width="110" />
+        <el-table-column prop="dueDate" label="应还日期" width="110" />
+        <el-table-column label="状态" width="130">
           <template #default="{ row }">
-
-            <span v-if="!row.returnDate || isOverdue(row)">Overdue</span>
-            <span v-else>Lending</span>
+            <el-tag :type="stateTag(row)" effect="light" size="small">{{ stateLabel(row) }}</el-tag>
+            <div v-if="stateOf(row) === 'overdue'" class="overdue-days">
+              逾期 {{ overdueDays(row) }} 天
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="Actions">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
-            <el-button type="text" size="small" @click="deleteRecord(row)">Delete</el-button>
+            <el-button
+              v-if="row.status === 'borrowed'"
+              size="small"
+              type="success"
+              @click="handleReturn(row)"
+            >归还</el-button>
+            <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
+
+      <el-alert
+        v-if="loadError"
+        type="error"
+        :closable="false"
+        show-icon
+        :title="loadError"
+        class="load-error"
+      >
+        <el-button size="small" text @click="fetchLends">重新加载</el-button>
+      </el-alert>
     </el-card>
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue';
-import { ElAlert, ElTable, ElTableColumn, ElCard, ElButton } from 'element-plus';
-import dayjs from 'dayjs';  // 引入 dayjs 库
-import axios from 'axios'
-import 'element-plus/dist/index.css';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import {
+  ElCard,
+  ElTable,
+  ElTableColumn,
+  ElButton,
+  ElTag,
+  ElInput,
+  ElAlert,
+  ElRadioGroup,
+  ElRadioButton,
+  ElMessage,
+  ElMessageBox,
+} from 'element-plus'
+import { allLends, deleteLend, overdueDays, recordState, returnLend } from '../../api/lends'
+import type { LendStatusFilter } from '../../api/lends'
+import { extractErrorMessage } from '../../api/client'
+import type { LendRecord } from '../../api/types'
 
-export default {
-  name: 'LoanLog',
-  setup() {
-    // 数据状态
-    const loanLogs = ref([]);
+const records = ref<LendRecord[]>([])
+const loading = ref(false)
+const loadError = ref('')
+const keyword = ref('')
+const statusFilter = ref<LendStatusFilter | ''>('')
 
-    const successMessage = ref('Data loaded successfully!');
-    const errorMessage = ref('');
+function stateOf(row: LendRecord) {
+  return recordState(row)
+}
+function stateLabel(row: LendRecord) {
+  const s = stateOf(row)
+  return s === 'returned' ? '已归还' : s === 'overdue' ? '逾期' : '在借'
+}
+function stateTag(row: LendRecord) {
+  const s = stateOf(row)
+  return s === 'returned' ? 'info' : s === 'overdue' ? 'danger' : 'success'
+}
 
-    // 判断是否超期
-    const isOverdue = (log) => {
-      const currentTime = dayjs();
-      const lendDate = dayjs(log.returnDate);
-      const loanPeriod = 0;
-      return currentTime.diff(lendDate, 'day') > loanPeriod;
-    };
+async function fetchLends() {
+  loading.value = true
+  loadError.value = ''
+  try {
+    records.value = await allLends({
+      q: keyword.value.trim() || undefined,
+      status: statusFilter.value || undefined,
+    })
+  } catch (err) {
+    loadError.value = extractErrorMessage(err, '加载借阅记录失败')
+    records.value = []
+  } finally {
+    loading.value = false
+  }
+}
 
-    // 删除记录
-    const deleteRecord = async (row) => {
-      try {
-        const response = await fetch(`http://localhost:5000/api/lend_list/${row.bookId}`, {
-          method: 'DELETE'
-        });
+async function handleReturn(row: LendRecord) {
+  try {
+    await ElMessageBox.confirm(`确认归还《${row.bookname}》（借阅人：${row.username}）吗？`, '确认归还', {
+      confirmButtonText: '确认归还',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+  } catch {
+    return
+  }
+  try {
+    await returnLend(row.id)
+    ElMessage.success('归还成功')
+    await fetchLends()
+  } catch (err) {
+    ElMessage.error(extractErrorMessage(err, '归还失败'))
+  }
+}
 
-        if (response.ok) {
-          // 刷新数据
-          fetchLoanLogs();
-          successMessage.value = 'Record deleted successfully!';
-        } else {
-          errorMessage.value = 'Failed to delete record';
-        }
-      } catch (error) {
-        errorMessage.value = 'Failed to delete record: ' + error.message;
-      }
-    };
+async function handleDelete(row: LendRecord) {
+  try {
+    await ElMessageBox.confirm(
+      `确定删除《${row.bookname}》的借阅记录吗？` +
+        (row.status === 'borrowed' ? '该记录仍在借，删除后将回补库存。' : ''),
+      '确认删除',
+      { confirmButtonText: '确认删除', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  try {
+    await deleteLend(row.id)
+    ElMessage.success('删除成功')
+    await fetchLends()
+  } catch (err) {
+    ElMessage.error(extractErrorMessage(err, '删除失败'))
+  }
+}
 
-     // 从后端获取数据
-     const fetchLoanLogs = async () => {
-      try {
-        const response = await fetch('http://localhost:5000/api/lend_list'); // 替换为你的后端 URL
-        loanLogs.value =  await response.json();
-        successMessage.value = 'Data loaded successfully!';
-      } catch (error) {
-        errorMessage.value = 'Failed to load data: ' + error.message;
-      }
-    };
-
-    // 动态加载头部内容
-    onMounted(() => {
-      const header = document.querySelector('#header');
-      if (header) {
-        header.innerHTML = '<h1>All Borrowed Books</h1>';
-      }
-      // 调用获取数据的函数
-      fetchLoanLogs();
-    });
-
-    return {
-      loanLogs,
-      successMessage,
-      errorMessage,
-      isOverdue,
-      deleteRecord,
-    };
-  },
-};
+onMounted(fetchLends)
 </script>
 
 <style scoped>
-#header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.el-alert {
-  margin-bottom: 20px;
-}
-
-.el-button {
-  margin-left: 10px;
-}
+.page { width: 100%; }
+.page-head { margin-bottom: 12px; }
+.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
+.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.search-input { flex: 1 1 200px; max-width: 320px; }
+.table-card { border-radius: 10px; }
+.load-error { margin-top: 12px; }
+.overdue-days { color: #f56c6c; font-size: 12px; font-weight: 600; }
 </style>
