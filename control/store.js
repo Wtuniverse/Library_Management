@@ -56,10 +56,14 @@ const TODAY = () => new Date().toISOString().slice(0, 10);
  * 把一条旧记录规范化为 LendRecord。
  * 旧数据没有 id/status/returnedAt/renewCount，只有 returnDate（= 应还日期）。
  * 旧数据无任何归还证据 → status 一律 'borrowed'（Lead 裁定）。
+ * status 三态（business-rules v1）：'borrowed' | 'returning' | 'returned'，
+ * 未知/缺省 → 按旧数据口径回退 'borrowed'。
  */
+const VALID_STATUS = new Set(['borrowed', 'returning', 'returned']);
+
 function normalizeLendRecord(rec, id) {
   const dueDate = rec.dueDate != null ? rec.dueDate : rec.returnDate; // 旧字段名兼容
-  const status = rec.status === 'returned' ? 'returned' : 'borrowed';
+  const status = VALID_STATUS.has(rec.status) ? rec.status : 'borrowed';
   return {
     id: rec.id != null ? rec.id : id,
     bookId: rec.bookId,

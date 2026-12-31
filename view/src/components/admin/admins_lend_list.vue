@@ -22,6 +22,7 @@
       <el-radio-group v-model="statusFilter" @change="fetchLends">
         <el-radio-button label="">全部</el-radio-button>
         <el-radio-button label="borrowed">在借</el-radio-button>
+        <el-radio-button label="returning">待确认</el-radio-button>
         <el-radio-button label="returned">已归还</el-radio-button>
         <el-radio-button label="overdue">逾期</el-radio-button>
       </el-radio-group>
@@ -46,7 +47,7 @@
         stripe
         style="width: 100%"
         empty-text=""
-        :row-class-name="fxRowClass"
+        :row-class-name="rowClass"
         :row-style="fxRowStyle"
       >
         <template #empty>
@@ -69,14 +70,14 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
             <el-button
-              v-if="row.status === 'borrowed'"
+              v-if="row.status === 'borrowed' || row.status === 'returning'"
               size="small"
               type="primary"
               @click="handleReturn(row)"
-            >归还</el-button>
+            >确认归还</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -106,9 +107,6 @@ import { extractErrorMessage } from '../../api/client'
 import type { LendRecord } from '../../api/types'
 import FxEmpty from '../../fx/FxEmpty.vue'
 
-function fxRowClass() {
-  return 'fx-shimmer-row fx-stagger-row'
-}
 function fxRowStyle({ rowIndex }: { rowIndex: number }) {
   return { '--i': String(rowIndex) }
 }
@@ -124,14 +122,28 @@ function stateOf(row: LendRecord) {
 }
 function stateLabel(row: LendRecord) {
   const s = stateOf(row)
-  return s === 'returned' ? '已归还' : s === 'overdue' ? '逾期' : '在借'
+  if (s === 'returned') return '已归还'
+  if (s === 'overdue') return '逾期'
+  if (s === 'returning') return '待确认归还'
+  return '在借'
 }
-/** §7 四态标签类（在借带 fx-breath、逾期带 fx-pulse） */
+/** 四态标签类：在借绿呼吸 / 待确认琥珀 / 已归还灰 / 逾期红脉动 */
 function stateTagClass(row: LendRecord) {
   const s = stateOf(row)
   if (s === 'returned') return 'lib-tag--returned'
   if (s === 'overdue') return 'lib-tag--overdue fx-pulse'
+  if (s === 'returning') return 'lib-tag--returning fx-breath'
   return 'lib-tag--borrowed fx-breath'
+}
+/** 待确认归还记录：整行高亮（琥珀底） */
+function rowClass({ row }: { row: LendRecord }) {
+  return [
+    row.status === 'returning' ? 'returning-row' : '',
+    stateOf(row) === 'overdue' ? 'overdue-row' : '',
+    'fx-shimmer-row fx-stagger-row',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 async function fetchLends() {
@@ -152,11 +164,12 @@ async function fetchLends() {
 
 async function handleReturn(row: LendRecord) {
   try {
-    await ElMessageBox.confirm(`确认归还《${row.bookname}》（借阅人：${row.username}）吗？`, '确认归还', {
-      confirmButtonText: '确认归还',
-      cancelButtonText: '取消',
-      type: 'warning',
-    })
+    await ElMessageBox.confirm(
+      `确认将《${row.bookname}》（借阅人：${row.username}）标记为已归还吗？` +
+        (row.status === 'returning' ? '该记录已由读者申请归还。' : ''),
+      '确认归还',
+      { confirmButtonText: '确认归还', cancelButtonText: '取消', type: 'warning' },
+    )
   } catch {
     return
   }
@@ -173,7 +186,9 @@ async function handleDelete(row: LendRecord) {
   try {
     await ElMessageBox.confirm(
       `确定删除《${row.bookname}》的借阅记录吗？` +
-        (row.status === 'borrowed' ? '该记录仍在借，删除后将回补库存。' : ''),
+        (row.status === 'borrowed' || row.status === 'returning'
+          ? '该记录仍在借，删除后将回补库存。'
+          : ''),
       '确认删除',
       { confirmButtonText: '确认删除', cancelButtonText: '取消', type: 'warning' },
     )
@@ -196,4 +211,6 @@ onMounted(fetchLends)
 .page { width: 100%; }
 .search-input { flex: 1 1 200px; max-width: 320px; }
 .load-error { margin-bottom: var(--lib-sp-3); }
+:deep(.returning-row) { background: var(--lib-warning-bg) !important; }
+:deep(.returning-row td.el-table__cell) { background: var(--lib-warning-bg) !important; }
 </style>

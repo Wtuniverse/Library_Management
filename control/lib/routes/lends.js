@@ -3,8 +3,12 @@
 /**
  * routes/lends.js — 借阅状态机 HTTP 层（规则在 services/lends.js）。
  *
- * 状态机：borrowed → returned（归还）；renew 只在 borrowed 上叠加。
- * 逾期：status === 'borrowed' && dueDate < today（不得用 returnDate 判在借）。
+ * 状态机（business-rules v1）：
+ *   borrowed → (读者本人 request-return) → returning → (admin 确认 /return) → returned
+ *   returning → (读者本人 cancel-return) → borrowed
+ *   borrowed → (admin 直接 /return，线下还书) → returned
+ * reader 不能直接 /return（403）；renew 只在 borrowed 且未逾期时可用。
+ * 逾期：未归还（borrowed ∪ returning）且 dueDate < today（不得用 returnDate 判在借）。
  */
 
 const express = require('express');
@@ -21,7 +25,7 @@ function decorate(rec) {
   return { ...rec, overdueDays: overdueDays(rec) };
 }
 
-/** 按 status query 过滤：borrowed | returned | overdue */
+/** 按 status query 过滤：borrowed | returning | returned | overdue（overdue=未归还且已过期） */
 function filterByStatus(list, status) {
   if (!status) return list;
   if (status === 'overdue') return list.filter((r) => isOverdue(r));
@@ -77,20 +81,77 @@ router.post('/', requireAuth, (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// POST /api/lends/:id/return — 本人 or admin
+// POST /api/lends/:id/request-return — 读者本人：borrowed → returning（申请归还）
+// 只有记录 owner（且是 reader）能申请；admin 走 /return 直接确认。
 // ---------------------------------------------------------------------------
-router.post('/:id/return', requireAuth, (req, res) => {
+router.post('/:id/request-return', requireAuth, (req, res) => {
   const id = parseInt(req.params.id, 10);
   const lends = store.getLends();
   const idx = lends.findIndex((r) => r.id === id);
   if (idx === -1) return res.status(404).json({ error: '借阅记录不存在' });
 
   const rec = lends[idx];
-  if (req.user.role !== 'admin' && rec.username !== req.user.username) {
-    return res.status(403).json({ error: '只能归还自己的借阅记录' });
+  // 「reader 本人」：只认记录 owner；admin / 他人 → 403
+  if (req.user.role !== 'reader' || rec.username !== req.user.username) {
+    return res.status(403).json({ error: '只能为自己的借阅申请归还' });
+  }
+  if (rec.status === 'returning') {
+    return res.status(400).json({ error: '已提交归还申请，等待馆员确认' });
   }
   if (rec.status !== 'borrowed') {
+    return res.status(400).json({ error: '该记录已归还，不能申请归还' });
+  }
+
+  rec.status = 'returning';
+  lends[idx] = rec;
+  store.saveLends(lends);
+  return res.json(decorate(rec));
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/lends/:id/cancel-return — 读者本人：returning → borrowed（撤销申请）
+// ---------------------------------------------------------------------------
+router.post('/:id/cancel-return', requireAuth, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const lends = store.getLends();
+  const idx = lends.findIndex((r) => r.id === id);
+  if (idx === -1) return res.status(404).json({ error: '借阅记录不存在' });
+
+  const rec = lends[idx];
+  if (req.user.role !== 'reader' || rec.username !== req.user.username) {
+    return res.status(403).json({ error: '只能撤销自己的归还申请' });
+  }
+  if (rec.status !== 'returning') {
+    return res.status(400).json({ error: '该记录没有待确认的归还申请' });
+  }
+
+  rec.status = 'borrowed';
+  lends[idx] = rec;
+  store.saveLends(lends);
+  return res.json(decorate(rec));
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/lends/:id/return — **admin only**：确认归还
+// （business-rules §2.2）管理员对 borrowed（线下直接还书）或 returning（确认申请）
+// 均可确认 → status=returned、returnedAt=今天、book.number += 1。
+// reader 调这个端点 → 403（读者只能 request-return）。
+// ---------------------------------------------------------------------------
+router.post('/:id/return', requireAuth, (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: '归还须由馆员确认，请先提交归还申请' });
+  }
+  const id = parseInt(req.params.id, 10);
+  const lends = store.getLends();
+  const idx = lends.findIndex((r) => r.id === id);
+  if (idx === -1) return res.status(404).json({ error: '借阅记录不存在' });
+
+  const rec = lends[idx];
+  if (rec.status === 'returned') {
     return res.status(400).json({ error: '该记录已归还' });
+  }
+  if (rec.status !== 'borrowed' && rec.status !== 'returning') {
+    return res.status(400).json({ error: '该记录状态不可确认归还' });
   }
 
   rec.status = 'returned';
@@ -108,7 +169,8 @@ router.post('/:id/return', requireAuth, (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// POST /api/lends/:id/renew — 本人；dueDate += 14 天（从原 dueDate 起算）；上限 2 次；已归还 400
+// POST /api/lends/:id/renew — 本人；仅 borrowed 且未逾期；
+//   dueDate += 14 天（从原 dueDate 起算）；上限 2 次；returning / returned → 400
 // ---------------------------------------------------------------------------
 router.post('/:id/renew', requireAuth, (req, res) => {
   const id = parseInt(req.params.id, 10);
@@ -120,8 +182,14 @@ router.post('/:id/renew', requireAuth, (req, res) => {
   if (req.user.role !== 'admin' && rec.username !== req.user.username) {
     return res.status(403).json({ error: '只能续借自己的借阅记录' });
   }
+  if (rec.status === 'returning') {
+    return res.status(400).json({ error: '归还确认中，不能续借' });
+  }
   if (rec.status !== 'borrowed') {
     return res.status(400).json({ error: '已归还的记录不能续借' });
+  }
+  if (isOverdue(rec)) {
+    return res.status(400).json({ error: '该书已逾期，请到馆办理归还' });
   }
   if (rec.renewCount >= RENEW_LIMIT) {
     return res.status(400).json({ error: `续借次数已达上限（${RENEW_LIMIT} 次）` });
@@ -147,7 +215,8 @@ router.delete('/:id', requireAdmin, (req, res) => {
   lends.splice(idx, 1);
   store.saveLends(lends);
 
-  if (rec.status === 'borrowed') {
+  // 「还在借中」= 未归还（borrowed ∪ returning）→ 删除会回库存
+  if (svc.isUnreturned(rec)) {
     const books = store.getBooks();
     const bIdx = books.findIndex((b) => b.bookId === rec.bookId);
     if (bIdx !== -1) {

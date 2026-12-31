@@ -69,11 +69,11 @@ router.post('/api/lend', optionalAuth, (req, res) => {
   });
 });
 
-// ---- 旧：该 book 有无在借记录 ----
+// ---- 旧：该 book 有无在借记录（在借 = borrowed ∪ returning，business-rules v1）----
 router.get('/api/check-lend-status', (req, res) => {
   const bookId = parseInt(req.query.bookId, 10);
   if (!bookId) return res.status(400).json({ error: 'Book ID is required.' });
-  const isLent = store.getLends().some((r) => r.bookId === bookId && r.status === 'borrowed');
+  const isLent = store.getLends().some((r) => r.bookId === bookId && svc.isUnreturned(r));
   res.json({ isLent });
 });
 
@@ -102,7 +102,7 @@ router.delete('/api/lend_list/:id', (req, res) => {
   lends.splice(idx, 1);
   store.saveLends(lends);
 
-  if (rec.status === 'borrowed') {
+  if (svc.isUnreturned(rec)) {
     const books = store.getBooks();
     const bIdx = books.findIndex((b) => b.bookId === rec.bookId);
     if (bIdx !== -1) {

@@ -3,7 +3,7 @@
     <div class="page-head">
       <div class="page-head-main">
         <h2 class="page-title">我的借阅</h2>
-        <p class="page-hint">在借的图书可以「归还」或「续借」</p>
+        <p class="page-hint">在借的图书可以「申请归还」或「续借」；申请后等待馆员确认</p>
       </div>
     </div>
 
@@ -11,6 +11,7 @@
       <el-radio-group v-model="statusFilter" size="default" @change="fetchLends">
         <el-radio-button label="">全部</el-radio-button>
         <el-radio-button label="borrowed">在借</el-radio-button>
+        <el-radio-button label="returning">待确认</el-radio-button>
         <el-radio-button label="returned">已归还</el-radio-button>
         <el-radio-button label="overdue">逾期</el-radio-button>
       </el-radio-group>
@@ -63,19 +64,35 @@
             <span class="num-cell">{{ row.renewCount ?? 0 }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="210" fixed="right">
           <template #default="{ row }">
+            <!-- 三态：borrowed → 申请归还 + 续借；returning → 撤销申请；returned → 关闭 -->
             <template v-if="row.status === 'borrowed'">
-              <el-button size="small" type="primary" @click="handleReturn(row)">归还</el-button>
-              <el-button
-                size="small"
-                type="primary"
-                :disabled="row.renewCount >= 2"
-                :title="row.renewCount >= 2 ? '续借已达上限（2 次）' : ''"
-                @click="handleRenew(row)"
-              >
-                续借
+              <el-button size="small" type="primary" @click="handleRequestReturn(row)">
+                申请归还
               </el-button>
+              <el-tooltip
+                :content="renewDisabledReason(row)"
+                :disabled="!renewDisabledReason(row)"
+                placement="top"
+              >
+                <span class="btn-wrap">
+                  <el-button
+                    size="small"
+                    type="primary"
+                    :disabled="!!renewDisabledReason(row)"
+                    @click="handleRenew(row)"
+                  >
+                    续借
+                  </el-button>
+                </span>
+              </el-tooltip>
+            </template>
+            <template v-else-if="row.status === 'returning'">
+              <el-button size="small" class="lib-btn-ghost" @click="handleCancelReturn(row)">
+                撤销申请
+              </el-button>
+              <span class="muted">等待馆员确认</span>
             </template>
             <span v-else class="muted">已于 {{ row.returnedAt || '—' }} 归还</span>
           </template>
@@ -98,8 +115,9 @@ import {
   ElRadioButton,
   ElMessage,
   ElMessageBox,
+  ElTooltip,
 } from 'element-plus'
-import { myLends, overdueDays, recordState, renewLend, returnLend } from '../../api/lends'
+import { myLends, overdueDays, recordState, renewLend, requestReturn, cancelReturn } from '../../api/lends'
 import type { LendStatusFilter } from '../../api/lends'
 import { extractErrorMessage } from '../../api/client'
 import type { LendRecord } from '../../api/types'
@@ -119,19 +137,30 @@ function stateOf(row: LendRecord) {
 }
 function stateLabel(row: LendRecord) {
   const s = stateOf(row)
-  return s === 'returned' ? '已归还' : s === 'overdue' ? '逾期' : '在借'
+  if (s === 'returned') return '已归还'
+  if (s === 'overdue') return '逾期'
+  if (s === 'returning') return '归还确认中'
+  return '在借'
 }
-/** §7 四态标签类（在借带 fx-breath、逾期带 fx-pulse） */
+/** 四态标签类：在借绿呼吸 / 归还确认中琥珀 / 已归还灰 / 逾期红脉动 */
 function stateTagClass(row: LendRecord) {
   const s = stateOf(row)
   if (s === 'returned') return 'lib-tag--returned'
   if (s === 'overdue') return 'lib-tag--overdue fx-pulse'
+  if (s === 'returning') return 'lib-tag--returning'
   return 'lib-tag--borrowed fx-breath'
 }
 function rowClass({ row }: { row: LendRecord }) {
   return [stateOf(row) === 'overdue' ? 'overdue-row' : '', 'fx-shimmer-row fx-stagger-row']
     .filter(Boolean)
     .join(' ')
+}
+
+/** 续借禁用原因（空串 = 可续借）：逾期 / 已达上限 */
+function renewDisabledReason(row: LendRecord): string {
+  if (overdueDays(row) > 0) return '已逾期，请到馆办理归还'
+  if ((row.renewCount ?? 0) >= 2) return '续借已达上限（2 次）'
+  return ''
 }
 
 async function fetchLends() {
@@ -147,22 +176,43 @@ async function fetchLends() {
   }
 }
 
-async function handleReturn(row: LendRecord) {
+/** 读者申请归还：borrowed → returning（等待馆员确认） */
+async function handleRequestReturn(row: LendRecord) {
   try {
-    await ElMessageBox.confirm(`确认归还《${row.bookname}》吗？`, '确认归还', {
-      confirmButtonText: '确认归还',
+    await ElMessageBox.confirm(
+      `确认对《${row.bookname}》提交归还申请吗？提交后请将图书交给馆员确认。`,
+      '申请归还',
+      { confirmButtonText: '确认申请', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  try {
+    await requestReturn(row.id)
+    ElMessage.success('已提交归还申请，等待馆员确认')
+    await fetchLends()
+  } catch (err) {
+    ElMessage.error(extractErrorMessage(err, '申请归还失败'))
+  }
+}
+
+/** 读者撤销归还申请：returning → borrowed */
+async function handleCancelReturn(row: LendRecord) {
+  try {
+    await ElMessageBox.confirm(`确认撤销《${row.bookname}》的归还申请吗？`, '撤销申请', {
+      confirmButtonText: '确认撤销',
       cancelButtonText: '取消',
-      type: 'warning',
+      type: 'info',
     })
   } catch {
     return
   }
   try {
-    await returnLend(row.id)
-    ElMessage.success('归还成功')
+    await cancelReturn(row.id)
+    ElMessage.success('已撤销归还申请')
     await fetchLends()
   } catch (err) {
-    ElMessage.error(extractErrorMessage(err, '归还失败'))
+    ElMessage.error(extractErrorMessage(err, '撤销申请失败'))
   }
 }
 
@@ -191,4 +241,6 @@ onMounted(fetchLends)
 <style scoped>
 .page { width: 100%; }
 .load-error { margin-bottom: var(--lib-sp-3); }
+.btn-wrap { display: inline-block; margin-left: 8px; }
+.muted { margin-left: 8px; }
 </style>

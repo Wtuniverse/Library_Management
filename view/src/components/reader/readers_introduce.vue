@@ -42,6 +42,10 @@
           ⚠️ 有 {{ summary.overdueCount }} 本图书已逾期{{ summary.maxOverdueDays ? ' ' + summary.maxOverdueDays + ' 天' : '' }}，请尽快归还。
           <el-button type="primary" link @click="router.push('/reader/lendlist')">去归还 →</el-button>
         </div>
+        <div v-if="summary.pendingReturnCount > 0" class="wb-warn wb-warn--info">
+          ⏳ 有 {{ summary.pendingReturnCount }} 本待馆员确认归还。
+          <el-button type="primary" link @click="router.push('/reader/lendlist')">查看 →</el-button>
+        </div>
 
         <div class="wb-summary-actions">
           <el-button type="primary" @click="router.push('/reader/lendlist')">去续借 / 归还 →</el-button>
@@ -55,15 +59,20 @@
     </el-card>
 
     <!-- ③ 快捷入口卡 ×4 -->
-    <el-row :gutter="20" class="intro-grid fx-stagger">
-      <el-col :xs="24" :sm="12" :md="8" v-for="(card, i) in cards" :key="card.title" :style="{ '--i': i }">
-        <el-card shadow="hover" class="intro-card fx-hover-lift" @click="router.push(card.to)">
-          <div class="card-icon"><span class="fx-float">{{ card.icon }}</span></div>
-          <h3 class="card-title">{{ card.title }}</h3>
-          <p class="card-text">{{ card.text }}</p>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="intro-grid cards-grid fx-stagger">
+      <el-card
+        shadow="hover"
+        class="intro-card fx-hover-lift"
+        v-for="(card, i) in cards"
+        :key="card.title"
+        :style="{ '--i': i }"
+        @click="router.push(card.to)"
+      >
+        <div class="card-icon"><span class="fx-float">{{ card.icon }}</span></div>
+        <h3 class="card-title">{{ card.title }}</h3>
+        <p class="card-text">{{ card.text }}</p>
+      </el-card>
+    </div>
 
     <!-- ④ 使用说明 rules-card（降级到最底部） -->
     <el-card shadow="never" class="rules-card">
@@ -72,9 +81,10 @@
         <li>每位读者可在「图书借阅」中搜索书名、作者或 ISBN，并借阅在馆可借的图书。</li>
         <li>借阅时需选择应还日期，默认借期 14 天，应还日期不能早于今天。</li>
         <li>在「我的借阅」中可查看借阅状态：<span class="lib-tag lib-tag--borrowed">在借</span>
+          <span class="lib-tag lib-tag--returning">归还确认中</span>
           <span class="lib-tag lib-tag--returned">已归还</span>
           <span class="lib-tag lib-tag--overdue">逾期</span>（逾期会显示逾期天数）。</li>
-        <li>在借的图书可以「归还」或「续借」；续借会把应还日期延长 14 天，最多续借 2 次。</li>
+        <li>在借的图书可以「申请归还」或「续借」：申请归还后等待馆员确认，可撤销申请；续借会把应还日期延长 14 天，最多续借 2 次，逾期后不可续借。</li>
         <li>图书库存为 0 时显示「无库存」，该图书暂时无法借阅。</li>
         <li>请按时归还，避免产生逾期记录。</li>
       </ul>
@@ -85,7 +95,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElRow, ElCol, ElCard, ElButton } from 'element-plus'
+import { ElCard, ElButton } from 'element-plus'
 import { myLends, overdueDays } from '../../api/lends'
 import { me } from '../../api/auth'
 import { extractErrorMessage } from '../../api/client'
@@ -112,6 +122,8 @@ const greeting = computed(() => {
 const openRecords = computed(() => records.value.filter((r) => r.status !== 'returned'))
 
 const overdueCount = computed(() => openRecords.value.filter((r) => overdueDays(r) > 0).length)
+/* returning = 读者已申请归还、等馆员确认 */
+const pendingReturnCount = computed(() => openRecords.value.filter((r) => r.status === 'returning').length)
 const maxOverdueDays = computed(() =>
   openRecords.value.reduce((m, r) => Math.max(m, overdueDays(r)), 0),
 )
@@ -133,6 +145,7 @@ const summary = computed(() => {
   return {
     borrowedCount: list.length,
     overdueCount: overdueCount.value,
+    pendingReturnCount: pendingReturnCount.value,
     maxOverdueDays: maxOverdueDays.value,
     earliestDue: earliest?.dueDate || '',
     earliestDueText: earliest?.dueDate ? formatDue(earliest.dueDate) : '',
@@ -147,6 +160,9 @@ const headline = computed(() => {
     return `⚠️ 有 ${overdueCount.value} 本图书已逾期${maxOverdueDays.value ? ' ' + maxOverdueDays.value + ' 天' : ''}，请尽快归还`
   }
   if (openRecords.value.length === 0) return '当前没有在借图书，去图书借阅看看馆藏吧'
+  if (pendingReturnCount.value > 0) {
+    return `有 ${pendingReturnCount.value} 本待馆员确认归还，最近应还 ${summary.value?.earliestDueText || '—'}`
+  }
   return `今天有 ${openRecords.value.length} 本书在借，最近应还 ${summary.value?.earliestDueText || '—'}`
 })
 
@@ -207,11 +223,23 @@ onMounted(async () => {
   color: var(--lib-danger);
   font-size: var(--lib-font-sub);
 }
+.wb-warn--info { background: var(--lib-warning-bg); color: var(--lib-warning); }
 .wb-summary-actions { margin-top: var(--lib-sp-4); }
 .wb-empty { padding: var(--lib-sp-2) 0; }
 
 .intro-grid { margin-bottom: var(--lib-sp-5); }
-.intro-card { border-radius: var(--lib-r-md); text-align: center; margin-bottom: var(--lib-sp-4); cursor: pointer; }
+
+/* 快捷入口卡网格：≥1024 4 列 / 768–1024 2 列 / <768 1 列（无孤儿卡，尺寸一致） */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--lib-sp-4);
+}
+@media (max-width: 1023px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px)  { .cards-grid { grid-template-columns: 1fr; } }
+
+.intro-card { border-radius: var(--lib-r-md); text-align: center; cursor: pointer; height: 100%; }
+.intro-card :deep(.el-card__body) { display: flex; flex-direction: column; align-items: center; height: 100%; }
 .card-icon {
   width: 56px;
   height: 56px;

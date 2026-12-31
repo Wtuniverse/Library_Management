@@ -123,21 +123,32 @@ test('续借：dueDate +14 天、renewCount+1；上限 2 次后 400', async () =
   assert.notEqual(d0, r1.body.dueDate);
 });
 
-test('归还：status→returned、returnedAt=今天、book.number +1；已归还再还 400', async () => {
+test('归还（新规）：reader 不能直接 /return（403）；申请→admin确认 才 returned，book.number +1', async () => {
   const my = await api('GET', '/api/lends/my?status=borrowed', { token: zbToken });
   const rec = my.body.find((r) => r.bookId === 1);
   assert.ok(rec);
   const bookBefore = (await api('GET', '/api/books/1', { token: zbToken })).body.number;
 
-  const ret = await api('POST', `/api/lends/${rec.id}/return`, { token: zbToken });
+  // reader 直接 /return → 403（须走 request-return → admin 确认）
+  const direct = await api('POST', `/api/lends/${rec.id}/return`, { token: zbToken });
+  assert.equal(direct.status, 403);
+
+  // 读者申请归还 → returning
+  const req = await api('POST', `/api/lends/${rec.id}/request-return`, { token: zbToken });
+  assert.equal(req.status, 200);
+  assert.equal(req.body.status, 'returning');
+  // 申请后库存还没动（只有 admin 确认才 +1）
+  assert.equal((await api('GET', '/api/books/1', { token: zbToken })).body.number, bookBefore);
+
+  // admin 确认 → returned + returnedAt + 回库存
+  const ret = await api('POST', `/api/lends/${rec.id}/return`, { token: adminToken });
   assert.equal(ret.status, 200);
   assert.equal(ret.body.status, 'returned');
   assert.equal(ret.body.returnedAt, new Date().toISOString().slice(0, 10));
+  assert.equal((await api('GET', '/api/books/1', { token: zbToken })).body.number, bookBefore + 1);
 
-  const bookAfter = (await api('GET', '/api/books/1', { token: zbToken })).body.number;
-  assert.equal(bookAfter, bookBefore + 1);
-
-  const twice = await api('POST', `/api/lends/${rec.id}/return`, { token: zbToken });
+  // 已归还再还 → 400
+  const twice = await api('POST', `/api/lends/${rec.id}/return`, { token: adminToken });
   assert.equal(twice.status, 400);
 });
 

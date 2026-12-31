@@ -1,7 +1,7 @@
 import client from './client'
 import type { LendRecord } from './types'
 
-export type LendStatusFilter = 'borrowed' | 'returned' | 'overdue'
+export type LendStatusFilter = 'borrowed' | 'returning' | 'returned' | 'overdue'
 
 export interface LendQuery {
   q?: string
@@ -18,19 +18,25 @@ export function todayISO(): string {
   return `${d.getFullYear()}-${m}-${day}`
 }
 
-/** 逾期天数 = today - dueDate（仅 status==='borrowed' 且已过期时 > 0） */
+/** 未归还（在读者手上）：borrowed 或 returning */
+export function isOpen(record: LendRecord): boolean {
+  return record.status === 'borrowed' || record.status === 'returning'
+}
+
+/** 逾期天数 = today - dueDate（未归还 borrowed∪returning 且已过期时 > 0） */
 export function overdueDays(record: LendRecord): number {
-  if (record.status !== 'borrowed' || !record.dueDate) return 0
+  if (!isOpen(record) || !record.dueDate) return 0
   const due = new Date(`${record.dueDate}T00:00:00`)
   const today = new Date(`${todayISO()}T00:00:00`)
   const diff = Math.round((today.getTime() - due.getTime()) / 86400000)
   return diff > 0 ? diff : 0
 }
 
-/** 记录的状态标签：在借 / 已归还 / 逾期 */
+/** 记录的状态标签：逾期 / 已归还 / 归还确认中 / 在借（逾期优先于 returning） */
 export function recordState(record: LendRecord): LendStatusFilter {
   if (record.status === 'returned') return 'returned'
-  return overdueDays(record) > 0 ? 'overdue' : 'borrowed'
+  if (overdueDays(record) > 0) return 'overdue'
+  return record.status === 'returning' ? 'returning' : 'borrowed'
 }
 
 /** 今天 + n 天的 ISO 日期（本地时区） */
@@ -68,13 +74,25 @@ export async function allLends(query: LendQuery = {}): Promise<LendRecord[]> {
   return Array.isArray(data) ? data : (data.items ?? [])
 }
 
-/** POST /api/lends/:id/return — 本人 or admin；归还后 book.number += 1 */
+/** POST /api/lends/:id/return — **admin only** 确认归还（borrowed|returning → returned，book.number += 1） */
 export async function returnLend(id: number): Promise<{ message?: string }> {
   const { data } = await client.post(`/api/lends/${id}/return`)
   return data
 }
 
-/** POST /api/lends/:id/renew — 本人；dueDate += 14 天，上限 2 次 */
+/** POST /api/lends/:id/request-return — 读者本人：申请归还 borrowed → returning */
+export async function requestReturn(id: number): Promise<{ message?: string }> {
+  const { data } = await client.post(`/api/lends/${id}/request-return`)
+  return data
+}
+
+/** POST /api/lends/:id/cancel-return — 读者本人：撤销申请 returning → borrowed */
+export async function cancelReturn(id: number): Promise<{ message?: string }> {
+  const { data } = await client.post(`/api/lends/${id}/cancel-return`)
+  return data
+}
+
+/** POST /api/lends/:id/renew — 本人；仅 borrowed 且未逾期；dueDate += 14 天，上限 2 次 */
 export async function renewLend(id: number): Promise<{ message?: string }> {
   const { data } = await client.post(`/api/lends/${id}/renew`)
   return data

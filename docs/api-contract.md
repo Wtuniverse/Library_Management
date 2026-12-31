@@ -33,11 +33,12 @@
   "status": "borrowed", "returnedAt": null, "renewCount": 0 }
 ```
 - `id`: 借阅记录主键，自增整数。**必须新加**（旧数据没有）。
-- `status`: `"borrowed" | "returned"`。
+- `status`: `"borrowed" | "returning" | "returned"`（三态，见 business-rules v1）。
+  `returning` = 读者已申请归还、等待馆员确认；`returned` 才有 `returnedAt`。
 - `dueDate`: 应还日期（旧字段名 `returnDate`）→ 统一改名为 `dueDate`；旧数据里读 `returnDate` 时做兼容映射。
 - `returnedAt`: 实际归还日期，未还为 `null`。
 - `renewCount`: 已续借次数，默认 0。
-- **逾期判定**：`status === 'borrowed' && dueDate < today(ISO YYYY-MM-DD)`。**不得**用 `returnDate` 是否为空来判在借。
+- **逾期判定**：未归还（`status === 'borrowed' || status === 'returning'`）且 `dueDate < today(ISO YYYY-MM-DD)`。**不得**用 `returnDate` 是否为空来判在借。
 
 ### User（users.json）
 ```json
@@ -82,23 +83,30 @@
 
 ### 2.4 借阅（读者 + 管理员）
 
+> **业务规则以 docs/business-rules.md 为准**（v1）。status 三态：`'borrowed' | 'returning' | 'returned'`。
+> 状态机：`borrowed → (读者 request-return) → returning → (admin 确认 return) → returned`；
+> `returning → (读者 cancel-return) → borrowed`；admin 也可直接对 `borrowed` 确认归还（线下还书）。
+
 | 方法 | 路径 | 权限 | 入参/说明 |
 |---|---|---|---|
-| POST | `/api/lends` | reader/admin | `{ bookId, dueDate? }` → 201 `{ record }`。规则：书存在、number>0、该用户该书本无在借记录（否则 409）、该用户无逾期未还（否则 400，可放宽）、dueDate 默认今天+14 天，不得早于今天 |
-| GET | `/api/lends/my` | reader/admin | 当前登录用户（token.username）的全部借阅记录，倒序。query `status=borrowed|returned|overdue` |
-| GET | `/api/lends` | admin | 全量借阅记录，可 query `q`、`status`、`page`、`pageSize`（默认为全量） |
-| POST | `/api/lends/:id/return` | 本人 or admin | 归还：status→returned，returnedAt=今天，book.number += 1 |
-| POST | `/api/lends/:id/renew` | 本人 | 续借：dueDate += 14 天（从原 dueDate 起算），renewCount+1；上限 2 次；已归还 400 |
-| DELETE | `/api/lends/:id` | admin | 删除一条借阅记录（若还在借中，则同样 book.number += 1） |
+| POST | `/api/lends` | reader/admin | `{ bookId, dueDate? }` → 201 `{ record }`。规则：书存在、number>0、该用户该书本无在借记录（否则 409）、该用户无逾期未还（否则 400）、**在借总数（borrowed+returning）< MAX_BORROW（env，默认 5）否则 400「在借数量已达上限（5 本），请先归还部分图书」**、dueDate 默认今天+14 天，不得早于今天 |
+| GET | `/api/lends/my` | reader/admin | 当前登录用户（token.username）的全部借阅记录，倒序。query `status=borrowed|returning|returned|overdue` |
+| GET | `/api/lends` | admin | 全量借阅记录，可 query `q`、`status`（含 returning）、`page`、`pageSize`（默认为全量） |
+| POST | `/api/lends/:id/request-return` | **读者本人** | 申请归还：status `borrowed → returning`。已 returning 400；已 returned 400；非本人/admin → 403 |
+| POST | `/api/lends/:id/cancel-return` | **读者本人** | 撤销申请：`returning → borrowed`。非 returning 400；非本人/admin → 403 |
+| POST | `/api/lends/:id/return` | **admin only** | 确认归还：对 `borrowed` 或 `returning` 均可 → `returned`，returnedAt=今天，book.number += 1。reader 调 → 403；已 returned → 400 |
+| POST | `/api/lends/:id/renew` | 本人 | 续借：仅 `status==='borrowed'` 且 **dueDate ≥ 今天**；dueDate += 14 天（从原 dueDate 起算），renewCount+1；上限 2 次；`returning` → 400；逾期 → 400「该书已逾期，请到馆办理归还」 |
+| DELETE | `/api/lends/:id` | admin | 删除一条借阅记录（若还在借中 = borrowed∪returning，则同样 book.number += 1） |
 
-- 归还超期提醒：前端算 `overdue = status==='borrowed' && dueDate < today`，不需要后端字段（但后端可在返回里带 `overdueDays` 可选）。
+- **逾期**：未归还（`status==='borrowed' || status==='returning'`）且 `dueDate < today` — 前后端统一按此判。
+  前端可算，无需后端字段（后端返回里带 `overdueDays` 可选）。
 - 每条记录返回时应有 `bookname`（冗余存一份，前端不用再查书）。
 
 ### 2.5 旧路径兼容（后端尽量保留）
 - `GET /api/lend_list` → 全量借阅记录（admin 用）
 - `GET /api/user_lend_list?username=` → 该用户借阅列表
 - `POST /api/lend` → 等价 `POST /api/lends`（用 body.username 或 token）
-- `GET /api/check-lend-status?bookId=` → `{ isLent: boolean }`（该 book 有无 `status==='borrowed'` 记录）
+- `GET /api/check-lend-status?bookId=` → `{ isLent: boolean }`（该 book 有无未归还记录 = `status==='borrowed' || status==='returning'`）
 - `GET /api/check-borrower?bookId=` → `{ exists }`
 - `DELETE /api/lend_list/:id` → 等价 `DELETE /api/lends/:id`
 - `GET /api/user/current_user` / `GET /api/admin/current_user` → `{ username }`

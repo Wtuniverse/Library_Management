@@ -13,6 +13,7 @@
 | 已验证的结论、该怎么操作 | `basic.md` |
 | 待办、进行中、卡在哪 | `Todo.md` |
 | 前后端接口契约 | `docs/api-contract.md` |
+| 借还业务规则（唯一事实源） | `docs/business-rules.md` |
 | 后端服务 | §3.1 `control/` |
 | 前端应用 | §3.2 `view/` |
 
@@ -67,7 +68,7 @@
 | `lib/middleware/auth.js` | `signToken` / `requireAuth` / `requireAdmin` / `optionalAuth`（JWT 7 天，role: reader\|admin） |
 | `lib/services/lends.js` | 借阅状态机纯领域函数 `createLend` 等（新/旧借书接口共用） |
 | `lib/static.js` | 单端口托管 `view/dist`：static + SPA fallback（GET+text/html）；assets 长缓存 / index.html no-cache；缺 dist → 200 中文提示页；`STATIC_DIR` 可覆盖（测试） |
-| `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据；`static.test.js` 用临时 dist |
+| `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据；`static.test.js` 用临时 dist；`business-rules.test.js` 验 business-rules v1 逐条 |
 | `scripts/migrate.js` | 一次性迁移脚本（幂等）：旧 lend_list → id/status/dueDate/returnedAt/renewCount |
 | `data/users.json` | 读者用户（bcrypt 密码） |
 | `data/admins.json` | 管理员（username/password/securityCode） |
@@ -113,6 +114,7 @@
 | 文件 | 定位 |
 |---|---|
 | `docs/api-contract.md` | **前后端 API 契约**：端点、字段、状态机、验收命令 |
+| `docs/business-rules.md` | **借还业务规则 v1（唯一事实源）**：三态状态机、归还两段式、上限/逾期规则 |
 | `README.md` | 运行说明 |
 
 ## §6 常见任务 → 入口

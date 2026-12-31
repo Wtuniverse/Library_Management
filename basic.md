@@ -25,7 +25,11 @@
 
 ## 正确操作
 
-- 后端验收：`cd control && node --test`（exit 0 = 通过；48 tests）
+- 后端验收：`cd control && node --test`（exit 0 = 通过；65 tests）
+- 借还业务规则唯一事实源：`docs/business-rules.md`（v1）；status 三态 `borrowed | returning | returned`，逾期 = 未归还(borrowed∪returning) && dueDate<today
+- 归还两段式：读者 `POST /api/lends/:id/request-return`（borrowed→returning）、`cancel-return` 撤销；`POST /api/lends/:id/return` **admin only**（对 borrowed/returning 均可确认，回库存只在此 +1）；reader 调 /return → 403
+- 借阅上限：`MAX_BORROW` env（默认 5），在借数（borrowed+returning）+本次 ≤ 上限，否则 400；逾期未还也禁借
+- 续借仅 `borrowed` 且 dueDate≥今天；returning/逾期 → 400
 - 单端口（平时用）：`npm run build` 后 `npm start` → 打开 http://localhost:5000（后端托管 view/dist；SPA fallback 只认 GET+Accept text/html 且非 /api/非旧别名）
 - 开发双进程：`npm run dev`（= `node dev.js --dev`，vite :5173 + 后端 :5000）；单端口快捷：`node dev.js` / `npm run single`
 - 单端口静态托管在 `control/lib/static.js`（express.static + fallback + 缓存头 + 缺 dist 中文提示页）；测试用 `STATIC_DIR` 指向临时 dist
@@ -50,3 +54,5 @@
 - `lsof -nP -i :5000` 看谁在占 5000 端口
 
 - IA 重构（docs/ia-spec.md，覆盖 design-spec §11.3 导航）：一级导航仅 3 项；账户项进用户名 el-dropdown（管理端下拉无个人信息）；introduce=个人工作台（真实 GET /api/lends/my 摘要，失败→FxEmpty）；R1 列表页 alert 在 toolbar 后 card 前；R3 子页 .page-head--sub + .lib-back 返回；R4 登录页跨端链接降级文字链 —— 2025-12-31。
+
+- 前端三态（business-rules v1）：.lib-tag--returning 琥珀（--lib-warning/--lib-warning-bg，不新增色）；逾期优先于 returning（recordState 先 overdue）；在借按钮=申请归还+续借（逾期禁续借 tooltip「已逾期，请到馆办理归还」），returning 行=撤销申请；管理借阅 returning 行琥珀高亮 .returning-row + 确认归还；工作台 4 卡 CSS grid ≥1024 4列/≥768 2列/<768 1列 —— 2025-12-31。

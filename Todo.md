@@ -9,6 +9,9 @@
 
 ## 已完成
 
+- [x] 前端三态适配：api/lends requestReturn/cancelReturn、我的借阅（申请归还/撤销申请/逾期禁续借 tooltip）、管理借阅（待确认归还高亮+确认归还+待确认筛选）、工作台 4 卡 4/2/1 网格 + returning 摘要警示（2025-12-31）
+
+- [x] 借还业务规则改造（business-rules v1）：status 三态 returning；request-return / cancel-return 新端点；/return 改 admin only；借阅上限 MAX_BORROW=5；逾期禁续借；isOverdue 含 returning；business-rules.test.js 17 条；api-contract §2.4 同步（2025-12-31）
 - [x] 按 docs/ia-spec.md 导航 IA 重组：一级导航 3 项 + 用户名 el-dropdown、introduce→个人工作台（真实在借摘要）、R1 错误 alert 上移、R3 子页返回页头、R4 登录跨端链接降级（2025-12-31）
 
 - [x] 单端口部署：app.js 静态托管 view/dist + SPA fallback（lib/static.js）+ static.test.js 8 条；dev.js 默认单端口 / --dev 双进程；根 npm run build / npm start（2025-12-31）

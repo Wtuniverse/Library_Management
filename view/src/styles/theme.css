@@ -175,6 +175,8 @@ a:hover { color: var(--lib-primary-strong); }
 .lib-tag--returned { color: var(--lib-info);    background: var(--lib-info-bg); }
 .lib-tag--overdue  { color: var(--lib-danger);  background: var(--lib-danger-bg);  border-color: color-mix(in srgb, var(--lib-danger) 35%, transparent); }
 .lib-tag--nostock  { color: var(--lib-text-3);  background: var(--lib-bg-hover); }
+/* 三态新增：归还确认中（琥珀）— 复用 --lib-warning 语义色 */
+.lib-tag--returning { color: var(--lib-warning); background: var(--lib-warning-bg); border-color: color-mix(in srgb, var(--lib-warning) 35%, transparent); }
 
 /* ---------- §8 表单规格 ---------- */
 .el-form-item__label { font-weight: var(--lib-w-medium); color: var(--lib-text-1); font-size: 14px; }

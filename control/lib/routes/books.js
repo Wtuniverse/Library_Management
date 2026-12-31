@@ -12,6 +12,7 @@
  */
 const express = require('express');
 const store = require('../../store');
+const svc = require('../services/lends');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -153,7 +154,7 @@ router.delete('/:id', requireAuth, (req, res) => {
 
   const hasActiveLend = store
     .getLends()
-    .some((r) => r.bookId === id && r.status === 'borrowed');
+    .some((r) => r.bookId === id && svc.isUnreturned(r));
   if (hasActiveLend) {
     return res.status(409).json({ error: '该图书有在借记录，不能删除' });
   }

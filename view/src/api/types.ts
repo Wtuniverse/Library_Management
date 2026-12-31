@@ -28,7 +28,8 @@ export interface BookPayload {
   description?: string
 }
 
-export type LendStatus = 'borrowed' | 'returned'
+/** 三态（business-rules v1）：borrowed → returning → returned */
+export type LendStatus = 'borrowed' | 'returning' | 'returned'
 
 export interface LendRecord {
   /** 借阅记录主键（自增整数） */

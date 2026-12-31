@@ -32,6 +32,11 @@
           </div>
         </div>
 
+        <div v-if="summary.returningCount > 0" class="wb-warn wb-warn--info">
+          ⏳ 有 {{ summary.returningCount }} 条「待确认归还」记录等待处理。
+          <el-button type="primary" link @click="router.push('/admin/lendlist')">去确认 →</el-button>
+        </div>
+
         <div v-if="summary.overdueCount > 0" class="wb-warn">
           ⚠️ 有 {{ summary.overdueCount }} 条借阅记录已逾期，请到借阅管理跟进。
           <el-button type="primary" link @click="router.push('/admin/lendlist')">去借阅管理 →</el-button>
@@ -50,22 +55,27 @@
     </el-card>
 
     <!-- ③ 快捷入口卡 ×3 -->
-    <el-row :gutter="20" class="intro-grid fx-stagger">
-      <el-col :xs="24" :sm="12" :md="8" v-for="(card, i) in cards" :key="card.title" :style="{ '--i': i }">
-        <el-card shadow="hover" class="intro-card fx-hover-lift" @click="router.push(card.to)">
-          <div class="card-icon"><span class="fx-float">{{ card.icon }}</span></div>
-          <h3 class="card-title">{{ card.title }}</h3>
-          <p class="card-text">{{ card.text }}</p>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="intro-grid cards-grid fx-stagger">
+      <el-card
+        shadow="hover"
+        class="intro-card fx-hover-lift"
+        v-for="(card, i) in cards"
+        :key="card.title"
+        :style="{ '--i': i }"
+        @click="router.push(card.to)"
+      >
+        <div class="card-icon"><span class="fx-float">{{ card.icon }}</span></div>
+        <h3 class="card-title">{{ card.title }}</h3>
+        <p class="card-text">{{ card.text }}</p>
+      </el-card>
+    </div>
 
     <!-- ④ 管理端功能说明（最底部） -->
     <el-card shadow="never" class="rules-card">
       <template #header><span class="rules-title">管理端功能说明</span></template>
       <ul class="rules-list">
         <li><strong>图书管理</strong>：搜索图书，编辑书名 / 作者 / 出版社 / 价格 / 在馆可借数，删除图书（有在借记录时会被拒绝）；新增图书在页头右侧。</li>
-        <li><strong>借阅管理</strong>：查看全部借阅记录，按「在借 / 已归还 / 逾期」筛选，可归还或删除记录。</li>
+        <li><strong>借阅管理</strong>：查看全部借阅记录，按「在借 / 待确认 / 已归还 / 逾期」筛选；对「待确认归还」或「在借」记录点「确认归还」，也可删除记录。</li>
         <li><strong>修改密码</strong>：在右上角用户菜单里修改当前管理员账号的密码。</li>
       </ul>
     </el-card>
@@ -75,7 +85,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElRow, ElCol, ElCard, ElButton } from 'element-plus'
+import { ElCard, ElButton } from 'element-plus'
 import { allLends } from '../../api/lends'
 import { me } from '../../api/auth'
 import type { LendRecord } from '../../api/types'
@@ -109,7 +119,8 @@ const summary = computed(() => {
   const overdue = open.filter((r) => dueDaysOf(r) > 0)
   const todayIso = new Date().toISOString().slice(0, 10)
   const dueToday = open.filter((r) => r.dueDate === todayIso)
-  return { openCount: open.length, overdueCount: overdue.length, dueTodayCount: dueToday.length }
+  const returningCount = records.value.filter((r) => r.status === 'returning').length
+  return { openCount: open.length, overdueCount: overdue.length, dueTodayCount: dueToday.length, returningCount }
 })
 
 const cards = [
@@ -160,11 +171,23 @@ onMounted(async () => {
   color: var(--lib-danger);
   font-size: var(--lib-font-sub);
 }
+.wb-warn--info { background: var(--lib-warning-bg); color: var(--lib-warning); }
 .wb-summary-actions { margin-top: var(--lib-sp-4); }
 .wb-empty-tip { margin: 0 0 var(--lib-sp-2); color: var(--lib-text-3); font-size: var(--lib-font-sub); }
 
 .intro-grid { margin-bottom: var(--lib-sp-5); }
-.intro-card { border-radius: var(--lib-r-md); text-align: center; margin-bottom: var(--lib-sp-4); cursor: pointer; }
+
+/* 快捷入口卡网格：≥1024 3 列 / <1024 2 列 / <768 1 列 */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lib-sp-4);
+}
+@media (max-width: 1023px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px)  { .cards-grid { grid-template-columns: 1fr; } }
+
+.intro-card { border-radius: var(--lib-r-md); text-align: center; cursor: pointer; height: 100%; }
+.intro-card :deep(.el-card__body) { display: flex; flex-direction: column; align-items: center; height: 100%; }
 .card-icon {
   width: 56px;
   height: 56px;
