@@ -170,6 +170,7 @@
   并 `--path library.sql --invert-paths` **从全史删除 library.sql**（含姓名/生日/地址/手机号/明文密码）。
   全史 120 commit → 118（2 个空 commit 被 prune）。之后 `git push --force-with-lease origin main admin`。
   ⚠️ Atlas 密码仍请去重设（本次只抹历史，没动 Atlas）。
+  → 2026-12-31 晚（夸克浏览器操作 Atlas）：Database Access 里删掉了唯一数据库用户 `2234587543`（readWriteAnyDatabase@admin）→ Database Users 现在 0 人；IP Access List 只有 4 条 /32 且 Inactive（无 0.0.0.0/0），无需处理。
 
 ## §8 维护约定
 
