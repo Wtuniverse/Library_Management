@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "dev": "node dev.js",
+    "server": "node control/server.js",
+    "test": "node --test control/test/"
+  },
   "dependencies": {
     "axios": "^1.7.8"
   }
