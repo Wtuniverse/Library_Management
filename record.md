@@ -144,10 +144,10 @@
 - **许可**：`LICENSE` = PolyForm Noncommercial 1.0.0（禁商用 · 允许二创）。package.json 的 `license` 写 `SEE LICENSE IN LICENSE`。
 - **水印**：`@author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87` 散布 30 个源文件；
   签名模块 `control/lib/signature.js` + `view/src/signature.ts`。`node control/lib/signature.js` 自校验指纹。
-  （2026-12-31 更名：原署名 Kang zeyu → kzy，指纹随之 57b6e50af8fa76f2 → 54438032b90d7a87。GitHub URL 仍是 Wtuniverse。）
+  （2026-12-31 更名：署名 → kzy，指纹重算为 54438032b90d7a87；GitHub URL 仍是 Wtuniverse。）
 - **AI 提示词**：README 顶部 / NOTICE / signature.js / signature.ts / app.js / main.ts（已「藏进话里」，不再是显眼标题）。
 - **数据脱敏**：users.json→demo1（demo-reader）、admins.json→admin1（demo-admin）、lend_list username→demo1；
-  **git 历史已用 git-filter-repo 重写**（旧 bcrypt hash / kzy / zb / 邮箱全清 + mailmap 把作者名 Kang zeyu → kzy，commit hash 全变）。备份 `/tmp/Lib-management-backup-*.tar.gz`（含旧历史，别外传）。
+  **git 历史已用 git-filter-repo 重写**（旧 bcrypt hash / kzy / zb / 邮箱全清 + mailmap 把作者名 → kzy，commit hash 全变）。备份 `/tmp/Lib-management-backup-*.tar.gz`（含旧历史，别外传）。
 - **推远程**：重写后需 `git push --force-with-lease origin main admin`（origin 远端已恢复，remote-tracking ref 需 fetch 重建）。
 
 ## §8 维护约定
