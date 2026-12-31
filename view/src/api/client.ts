@@ -3,11 +3,13 @@ import type { InternalAxiosRequestConfig } from 'axios'
 
 /**
  * 全站唯一 axios 实例。
- * baseURL 统一从 import.meta.env.VITE_API_BASE_URL 取，默认 http://localhost:5000。
+ * baseURL 解析优先级：
+ *   1. VITE_API_BASE_URL（分离部署时显式指定后端地址）
+ *   2. 空串（默认）—— 同端口部署：页面由后端托管，API 走相对路径，天然同源
  * 禁止在任何组件里直接写死后端地址。
  */
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 })
