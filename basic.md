@@ -62,3 +62,4 @@
 
 - 开源授权层（2026-12-31）：`LICENSE` = PolyForm Noncommercial 1.0.0（允许二创·禁止商用）；`package.json` 三处 license = `SEE LICENSE IN LICENSE`；水印 `@author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87` 在 30 个源文件；`node control/lib/signature.js` 自校验指纹 verified:true；AI 提示词在 README/NOTICE/signature.*/app.js/main.ts。
 - 账号脱敏（2026-12-31）：只留演示账号 demo1 / demo-reader、admin1 / demo-admin；lend_list 8 条 username=demo1。git 历史被 git-filter-repo 重写（commit hash 全变），备份 /tmp/Lib-management-backup-*.tar.gz。重写后要 `git push --force-with-lease origin main admin`。
+- 更名（2026-12-31）：作者署名 Kang zeyu → kzy（GitHub URL 仍 Wtuniverse）；指纹 57b6e50af8fa76f2 → 54438032b90d7a87；AI 提示词改藏进话里；搜索词加「大学优秀作业」「软件开发」；git 历史作者名用 filter-repo --mailmap 改成 kzy；全局 git user.name 也改 kzy。

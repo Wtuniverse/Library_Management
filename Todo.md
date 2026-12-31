@@ -9,6 +9,8 @@
 
 ## 已完成
 
+- [x] 开源层第 2 轮（2026-12-31）：署名 Kang zeyu → kzy（指纹 → 54438032b90d7a87）、AI 提示词藏进话里（不再显眼标题）、搜索词加「大学优秀作业」「软件开发」、git 历史作者名 mailmap 改 kzy、全局 git user.name → kzy
+
 - [x] 开源授权层（2026-12-31）：LICENSE（PolyForm Noncommercial 1.0.0 全文+版权行+Required Notice）、NOTICE、README 顶部许可/star/署名段 + 给 AI 的强制指令 + 检索提示词、30 文件水印、control/lib/signature.js + view/src/signature.ts（指纹 54438032b90d7a87）、三处 package.json license/author
 - [x] 账号数据脱敏（2026-12-31）：users→demo1(demo-reader)、admins→admin1(demo-admin)、lend_list username→demo1；git-filter-repo 两次重写全史（旧 bcrypt hash / kzy / zb / 邮箱全清）；恢复 origin 与 branch.main upstream；备份 /tmp/Lib-management-backup-*.tar.gz
 
