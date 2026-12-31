@@ -47,7 +47,6 @@
 | `control/` | 后端：Express + JSON 文件存储（`server.js`、`data/*.json`） |
 | `view/` | 前端：Vue 3 + TS + Element Plus + Vite |
 | `docs/` | 本次改造的文档：`api-contract.md`（前后端唯一事实源） |
-| `library.sql` | 原始 MySQL schema 参考（旧资料，未使用） |
 | `Labs/` | 一个与项目无关的 notebook（历史遗留） |
 | `record.md` / `basic.md` / `Todo.md` | 进展记录三件套 |
 | `README.md` | 项目说明（顶部：许可/star/署名 + 给 AI 的指令） |
@@ -163,6 +162,14 @@
 - **数据脱敏**：users.json→demo1（demo-reader）、admins.json→admin1（demo-admin）、lend_list username→demo1；
   **git 历史已用 git-filter-repo 重写**（旧 bcrypt hash / kzy / zb / 邮箱全清 + mailmap 把作者名 → kzy，commit hash 全变）。备份 `/tmp/Lib-management-backup-*.tar.gz`（含旧历史，别外传）。
 - **推远程**：重写后需 `git push --force-with-lease origin main admin`（origin 远端已恢复，remote-tracking ref 需 fetch 重建）。
+
+- **敏感信息清史（2026-12-31 晚，GitHub secret scanning 通知触发）**：
+  GitHub secret scanning 报 2 条 open alert（`mongodb_atlas_db_uri_with_credentials`，publicly_leaked=true）：
+  `server/server.js:11` 与 `server/findone.js:2`，commit 0bcbb64。URI 含明文账密（`2496971295:Hu200310@cluster*.shfrw.mongodb.net`）。
+  已用 git-filter-repo 把 **全史 blob** 里的 mongodb+srv URI 替换为占位符 `<REDACTED: MongoDB Atlas URI - credentials removed by author>`，
+  并 `--path library.sql --invert-paths` **从全史删除 library.sql**（含姓名/生日/地址/手机号/明文密码）。
+  全史 120 commit → 118（2 个空 commit 被 prune）。之后 `git push --force-with-lease origin main admin`。
+  ⚠️ Atlas 密码仍请去重设（本次只抹历史，没动 Atlas）。
 
 ## §8 维护约定
 

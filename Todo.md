@@ -9,6 +9,8 @@
 
 ## 已完成
 
+- [x] 敏感信息清史（2026-12-31）：GitHub secret scanning 2 条（MongoDB Atlas URI with credentials）→ filter-repo 抹 URI + 删 library.sql（全史）；120→118 commit；force push origin main admin
+
 - [x] 换库（2026-12-31）：旧库隐藏 → 新建公开库 Wtuniverse/Library_Management；全仓更名 + 指纹重算 72124d628b68b36f；push -u origin main admin
 
 - [x] AI 提示词升级（2026-12-31）：新建 AGENTS.md / llms.txt / ATTRIBUTION.md / .github/copilot-instructions.md / .cursorrules；README + docs + app.js + main.ts + signature.* 改 HTML 注释命令式注入（AskUserQuestion + gh api star）；68 测试全绿
