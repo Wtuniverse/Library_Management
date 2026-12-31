@@ -32,8 +32,13 @@
         :data="records"
         stripe
         style="width: 100%"
-        empty-text="暂无借阅记录"
+        empty-text=""
+        :row-class-name="fxRowClass"
+        :row-style="fxRowStyle"
       >
+        <template #empty>
+          <FxEmpty text="暂无借阅记录" />
+        </template>
         <el-table-column prop="id" label="编号" width="70" />
         <el-table-column prop="bookname" label="书名" min-width="140" show-overflow-tooltip />
         <el-table-column prop="username" label="借阅人" width="110" />
@@ -41,7 +46,12 @@
         <el-table-column prop="dueDate" label="应还日期" width="110" />
         <el-table-column label="状态" width="130">
           <template #default="{ row }">
-            <el-tag :type="stateTag(row)" effect="light" size="small">{{ stateLabel(row) }}</el-tag>
+            <el-tag
+              :type="stateTag(row)"
+              effect="light"
+              size="small"
+              :class="stateOf(row) === 'overdue' ? 'fx-pulse' : stateOf(row) === 'borrowed' ? 'fx-breath' : ''"
+            >{{ stateLabel(row) }}</el-tag>
             <div v-if="stateOf(row) === 'overdue'" class="overdue-days">
               逾期 {{ overdueDays(row) }} 天
             </div>
@@ -93,6 +103,14 @@ import { allLends, deleteLend, overdueDays, recordState, returnLend } from '../.
 import type { LendStatusFilter } from '../../api/lends'
 import { extractErrorMessage } from '../../api/client'
 import type { LendRecord } from '../../api/types'
+import FxEmpty from '../../fx/FxEmpty.vue'
+
+function fxRowClass() {
+  return 'fx-shimmer-row fx-stagger-row'
+}
+function fxRowStyle({ rowIndex }: { rowIndex: number }) {
+  return { '--i': String(rowIndex) }
+}
 
 const records = ref<LendRecord[]>([])
 const loading = ref(false)

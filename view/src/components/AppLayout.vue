@@ -1,6 +1,14 @@
 <template>
-  <div class="app-layout">
-    <header class="topbar">
+  <div class="app-layout" :class="{ 'is-admin': isAdmin }">
+    <!-- 角落漂浮装饰（低透明度几何图形缓动） -->
+    <div class="fx-bg-decor" aria-hidden="true">
+      <span class="geo geo-a fx-drift"></span>
+      <span class="geo geo-b fx-drift" style="animation-delay: -3s"></span>
+      <span class="geo geo-c fx-drift" style="animation-delay: -6s"></span>
+      <span class="geo geo-d fx-drift" style="animation-delay: -9s"></span>
+    </div>
+
+    <header class="topbar" :class="{ 'is-scrolled': scrolled }">
       <div class="brand" @click="goHome">
         <span class="brand-mark">📚</span>
         <span class="brand-name">图书管理系统</span>
@@ -24,13 +32,17 @@
     </header>
 
     <main class="page-body">
-      <RouterView />
+      <RouterView v-slot="{ Component, route: r }">
+        <Transition name="fx-page" mode="out-in">
+          <component :is="Component" :key="r.fullPath" />
+        </Transition>
+      </RouterView>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { ElButton } from 'element-plus'
 import { me } from '../api/auth'
@@ -74,7 +86,20 @@ function handleLogout() {
   router.push(isAdmin.value ? '/admin_login' : '/')
 }
 
+/* 滚动感知：下滑时导航收窄 + 加阴影（rAF 节流） */
+const scrolled = ref(false)
+let scrollRaf: number | null = null
+function onScroll() {
+  if (scrollRaf != null) return
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = null
+    scrolled.value = window.scrollY > 8
+  })
+}
+
 onMounted(async () => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
   if (!localStorage.getItem('jwt')) return
   try {
     const info = await me()
@@ -84,10 +109,16 @@ onMounted(async () => {
     // 401 由 client 拦截器统一处理；其它错误不打断页面
   }
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  if (scrollRaf != null) cancelAnimationFrame(scrollRaf)
+})
 </script>
 
 <style scoped>
 .app-layout {
+  position: relative;
   min-height: 100vh;
   background: #f5f7fa;
   display: flex;
@@ -97,6 +128,29 @@ onMounted(async () => {
   box-sizing: border-box;
 }
 
+/* ---------- 角落漂浮装饰 ---------- */
+.fx-bg-decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.geo {
+  position: absolute;
+  display: block;
+  opacity: 0.16;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4b8fe0, #7fd3ff);
+  filter: blur(0.5px);
+}
+.geo-a { width: 130px; height: 130px; top: 12%; left: -30px; transform: rotate(18deg); }
+.geo-b { width: 90px; height: 90px; bottom: 16%; right: -20px; border-radius: 50%; }
+.geo-c { width: 70px; height: 70px; top: 62%; left: 8%; border-radius: 50%; opacity: 0.1; }
+.geo-d { width: 110px; height: 110px; bottom: 6%; left: 40%; transform: rotate(-22deg); opacity: 0.09; }
+.app-layout.is-admin .geo { background: linear-gradient(135deg, #d9a441, #f5d68a); }
+
+/* ---------- 毛玻璃导航（全站唯一 backdrop-filter） ---------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -104,13 +158,27 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 16px;
-  height: 56px;
+  height: 64px;
   padding: 0 20px;
-  background: #1f3d7a;
   color: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  background: rgba(31, 61, 122, 0.62);
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   flex-wrap: nowrap;
   overflow: hidden;
+  transition: height 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+}
+.topbar.is-scrolled {
+  height: 50px;
+  background: rgba(20, 42, 88, 0.86);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+}
+.app-layout.is-admin .topbar {
+  background: rgba(52, 62, 78, 0.62);
+}
+.app-layout.is-admin .topbar.is-scrolled {
+  background: rgba(38, 46, 60, 0.88);
 }
 
 .brand {
@@ -142,6 +210,7 @@ onMounted(async () => {
 .nav-links::-webkit-scrollbar { display: none; }
 
 .nav-link {
+  position: relative;
   color: rgba(255, 255, 255, 0.82);
   text-decoration: none;
   font-size: 14px;
@@ -152,6 +221,21 @@ onMounted(async () => {
 }
 .nav-link:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .nav-link.active { background: rgba(255, 255, 255, 0.22); color: #fff; font-weight: 600; }
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8fd3ff, #fff);
+  animation: nav-underline 0.35s ease-out;
+}
+@keyframes nav-underline {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
 
 .topbar-right {
   display: flex;
@@ -168,6 +252,8 @@ onMounted(async () => {
 }
 
 .page-body {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   width: 100%;
   box-sizing: border-box;
@@ -177,10 +263,33 @@ onMounted(async () => {
 }
 
 @media (max-width: 768px) {
-  .topbar { padding: 0 10px; gap: 8px; }
+  .topbar { padding: 0 10px; gap: 8px; height: 56px; }
+  .topbar.is-scrolled { height: 46px; }
   .brand-name { display: none; }
   .nav-link { padding: 6px 6px; font-size: 13px; }
   .username { display: none; }
   .page-body { padding: 12px; }
+  .geo { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo { animation: none !important; }
+  .topbar { transition: none; }
+  .nav-link.active::after { animation: none; }
+}
+</style>
+
+<style>
+/* 路由切换转场（非 scoped：Transition 类名需全局） */
+.fx-page-enter-active {
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fx-page-leave-active { transition: opacity 0.16s ease, transform 0.16s ease; }
+.fx-page-enter-from { opacity: 0; transform: translateY(16px) scale(0.995); }
+.fx-page-leave-to { opacity: 0; transform: translateY(-10px) scale(0.998); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-page-enter-active,
+  .fx-page-leave-active { transition: none !important; }
 }
 </style>

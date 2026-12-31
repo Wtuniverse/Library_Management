@@ -9,6 +9,7 @@
 
 ## 已完成
 
+- [x] 前端炫技特效改造（view/src/fx 特效层：登录页 Canvas 星空粒子+鼠标连线/3D tilt/打字机/波纹、毛玻璃导航+滚动收窄+路由转场+漂浮装饰、表格滑光/标签呼吸脉动/stagger/数字跳动/空态插画；reduced-motion 降级实测；rAF 唯一管理器实测）（2025-12-31）
 - [x] 整体验证：tsc exit 0 + vite build exit 0 + playwright e2e 全流程（注册→登录→书目→借阅→续借→归还→管理员页→375px 无溢出）（2025-12-31）
 - [x] README 重写 + docs/api-contract.md 修订（/api/books 无 page 返回对象）、record 三件套、复盘（2025-12-31）
 - [x] 修 Element Plus 中文 locale（main.ts `app.use(ElementPlus, { locale: zhCn })`）—— e2e 发现内置校验文案是英文（2025-12-31）

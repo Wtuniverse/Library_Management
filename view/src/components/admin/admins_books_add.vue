@@ -5,7 +5,7 @@
       <p class="page-hint">填写图书信息并提交，ISBN 重复会被拒绝</p>
     </div>
 
-    <el-card shadow="never" class="form-card">
+    <el-card shadow="never" class="form-card fx-hover-lift">
       <el-form
         ref="formRef"
         :model="form"

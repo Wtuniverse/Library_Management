@@ -87,6 +87,7 @@
 | `src/components/repasswd.vue` | 改密码（读者与管理员共用；调 POST /api/auth/change-password） |
 | `src/router/index.ts` | 路由表（6 组路径保留）+ 守卫（未登录→对应登录页；role 不匹配→对应登录页） |
 | `src/assets/` | `main.css`（全局重置/字体/防横向溢出）、logo |
+| `src/fx/` | 特效层：`manager.ts`（全站唯一 rAF 管理器 + reduced-motion 探测）、`ParticleField.vue`（登录页全屏粒子+鼠标连线 Canvas）、`useTilt.ts` / `useReducedMotion.ts` / `useCountUp.ts`、`FxEmpty.vue`（空态插画）、`fx.css`（keyframes + stagger/呼吸/脉动/转场） |
 | `env.d.ts` | vite/client + `*.vue` 模块 shim + `VITE_API_BASE_URL` 类型 |
 
 ## §4 工具与流程

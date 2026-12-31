@@ -26,16 +26,27 @@
         :data="books"
         stripe
         style="width: 100%"
-        empty-text="暂无图书，换个关键词试试"
+        empty-text=""
+        :row-class-name="fxRowClass"
+        :row-style="fxRowStyle"
       >
+        <template #empty>
+          <FxEmpty text="暂无图书，换个关键词试试" />
+        </template>
         <el-table-column prop="name" label="书名" min-width="160" show-overflow-tooltip />
         <el-table-column prop="author" label="作者" min-width="120" show-overflow-tooltip />
         <el-table-column prop="publish" label="出版社" min-width="150" show-overflow-tooltip />
         <el-table-column prop="isbn" label="ISBN" min-width="140" />
-        <el-table-column prop="price" label="价格(¥)" width="90" />
+        <el-table-column prop="price" label="价格(¥)" width="90">
+          <template #default="{ row }">
+            <FxNumber :value="row.price" />
+          </template>
+        </el-table-column>
         <el-table-column prop="number" label="在馆可借" width="100">
           <template #default="{ row }">
-            <span :class="row.number > 0 ? 'num-ok' : 'num-none'">{{ row.number }}</span>
+            <span :class="row.number > 0 ? 'num-ok' : 'num-none'">
+              <FxNumber :value="row.number" />
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
@@ -118,6 +129,16 @@ import { listBooks } from '../../api/books'
 import { createLend, isoDatePlus, todayISO } from '../../api/lends'
 import { extractErrorMessage } from '../../api/client'
 import type { Book } from '../../api/types'
+import FxEmpty from '../../fx/FxEmpty.vue'
+import FxNumber from '../../fx/FxNumber.vue'
+
+/** 表格行：hover 滑光 + 逐行 stagger 渐入（--i 由 row 索引给出） */
+function fxRowClass() {
+  return 'fx-shimmer-row fx-stagger-row'
+}
+function fxRowStyle({ rowIndex }: { rowIndex: number }) {
+  return { '--i': String(rowIndex) }
+}
 
 const keyword = ref('')
 const books = ref<Book[]>([])

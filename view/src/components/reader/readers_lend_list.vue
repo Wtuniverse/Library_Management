@@ -20,16 +20,25 @@
         :data="records"
         stripe
         style="width: 100%"
-        empty-text="暂无借阅记录"
+        empty-text=""
         :row-class-name="rowClass"
+        :row-style="fxRowStyle"
       >
+        <template #empty>
+          <FxEmpty text="暂无借阅记录" />
+        </template>
         <el-table-column prop="id" label="记录编号" width="90" />
         <el-table-column prop="bookname" label="书名" min-width="150" show-overflow-tooltip />
         <el-table-column prop="lendDate" label="借出日期" width="120" />
         <el-table-column prop="dueDate" label="应还日期" width="120" />
         <el-table-column label="状态" width="120">
           <template #default="{ row }">
-            <el-tag :type="stateTag(row)" effect="light" size="small">{{ stateLabel(row) }}</el-tag>
+            <el-tag
+              :type="stateTag(row)"
+              effect="light"
+              size="small"
+              :class="stateOf(row) === 'overdue' ? 'fx-pulse' : stateOf(row) === 'borrowed' ? 'fx-breath' : ''"
+            >{{ stateLabel(row) }}</el-tag>
             <div v-if="stateOf(row) === 'overdue'" class="overdue-days">
               逾期 {{ overdueDays(row) }} 天
             </div>
@@ -89,6 +98,11 @@ import { myLends, overdueDays, recordState, renewLend, returnLend } from '../../
 import type { LendStatusFilter } from '../../api/lends'
 import { extractErrorMessage } from '../../api/client'
 import type { LendRecord } from '../../api/types'
+import FxEmpty from '../../fx/FxEmpty.vue'
+
+function fxRowStyle({ rowIndex }: { rowIndex: number }) {
+  return { '--i': String(rowIndex) }
+}
 
 const records = ref<LendRecord[]>([])
 const loading = ref(false)
@@ -107,7 +121,9 @@ function stateTag(row: LendRecord) {
   return s === 'returned' ? 'info' : s === 'overdue' ? 'danger' : 'success'
 }
 function rowClass({ row }: { row: LendRecord }) {
-  return stateOf(row) === 'overdue' ? 'overdue-row' : ''
+  return [stateOf(row) === 'overdue' ? 'overdue-row' : '', 'fx-shimmer-row fx-stagger-row']
+    .filter(Boolean)
+    .join(' ')
 }
 
 async function fetchLends() {

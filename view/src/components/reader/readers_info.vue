@@ -5,7 +5,7 @@
       <p class="page-hint">来自当前登录账号（GET /api/auth/me）</p>
     </div>
 
-    <el-card v-loading="loading" shadow="never" class="info-card">
+    <el-card v-loading="loading" shadow="never" class="info-card fx-hover-lift">
       <el-alert
         v-if="loadError"
         type="error"

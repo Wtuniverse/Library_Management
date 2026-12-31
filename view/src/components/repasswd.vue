@@ -5,7 +5,7 @@
       <p class="page-hint">修改当前登录账号的密码</p>
     </div>
 
-    <el-card shadow="never" class="pwd-card">
+    <el-card shadow="never" class="pwd-card fx-hover-lift">
       <el-form
         ref="formRef"
         :model="form"

@@ -1,4 +1,5 @@
 import './assets/main.css'
+import './fx/fx.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'

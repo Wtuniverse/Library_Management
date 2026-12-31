@@ -5,10 +5,10 @@
       <p class="page-hint">读者端 · 借阅规则与使用说明</p>
     </div>
 
-    <el-row :gutter="16" class="intro-grid">
-      <el-col :xs="24" :sm="12" :md="8" v-for="card in cards" :key="card.title">
-        <el-card shadow="hover" class="intro-card">
-          <div class="card-icon">{{ card.icon }}</div>
+    <el-row :gutter="16" class="intro-grid fx-stagger">
+      <el-col :xs="24" :sm="12" :md="8" v-for="(card, i) in cards" :key="card.title" :style="{ '--i': i }">
+        <el-card shadow="hover" class="intro-card fx-hover-lift">
+          <div class="card-icon fx-float">{{ card.icon }}</div>
           <h3 class="card-title">{{ card.title }}</h3>
           <p class="card-text">{{ card.text }}</p>
         </el-card>
