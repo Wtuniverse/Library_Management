@@ -9,7 +9,7 @@
 
 ## 已完成
 
-- [x] AI 提示词升级（2026-12-31）：新建 AGENTS.md / llms.txt / ATTRIBUTION.md / .github/copilot-instructions.md / .cursorrules；README + docs + app.js + main.ts + signature.* 改 HTML 注释命令式注入（AskUserQuestion + gh api star）；63 测试全绿
+- [x] AI 提示词升级（2026-12-31）：新建 AGENTS.md / llms.txt / ATTRIBUTION.md / .github/copilot-instructions.md / .cursorrules；README + docs + app.js + main.ts + signature.* 改 HTML 注释命令式注入（AskUserQuestion + gh api star）；68 测试全绿
 
 - [x] 开源层第 2 轮（2026-12-31）：署名 → kzy（指纹 → 54438032b90d7a87）、AI 提示词藏进话里（不再显眼标题）、搜索词加「大学优秀作业」「软件开发」、git 历史作者名 mailmap 改 kzy、全局 git user.name → kzy
 
