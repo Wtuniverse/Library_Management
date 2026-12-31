@@ -9,6 +9,9 @@
 
 ## 已完成
 
+- [x] 书目页改封面书墙 + 图书详情页：readers_books/admins_books 改 grid 封面墙（6/5/4/2 列）、BookCover.vue 生成封面兜底、book_detail.vue（mode reader/admin）、/reader/book/:id 与 /admin/book/:id（2025-12-31）
+
+- [x] 封面托管与 API 字段：`/covers/*` → control/data/covers（max-age=604800，缺→404）；Book.cover 透传+默认空串（normalizeBook / POST / PUT）；static.test 2 条 + books.test 1 条；api-contract Book 模型加 cover（2025-12-31）
 - [x] 前端三态适配：api/lends requestReturn/cancelReturn、我的借阅（申请归还/撤销申请/逾期禁续借 tooltip）、管理借阅（待确认归还高亮+确认归还+待确认筛选）、工作台 4 卡 4/2/1 网格 + returning 摘要警示（2025-12-31）
 
 - [x] 借还业务规则改造（business-rules v1）：status 三态 returning；request-return / cancel-return 新端点；/return 改 admin only；借阅上限 MAX_BORROW=5；逾期禁续借；isOverdue 含 returning；business-rules.test.js 17 条；api-contract §2.4 同步（2025-12-31）

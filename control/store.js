@@ -99,12 +99,13 @@ function migrateLends(records) {
   return { records: out, changed };
 }
 
-/** 补 books 的新增可选字段（category / description），容忍旧数据缺失。 */
+/** 补 books 的新增可选字段（category / description / cover），容忍旧数据缺失。 */
 function normalizeBook(book) {
   return {
     ...book,
     category: book.category == null ? '' : book.category,
     description: book.description == null ? '' : book.description,
+    cover: book.cover == null ? '' : book.cover, // 空串 = 前端生成封面兜底；相对路径如 covers/{isbn}.jpg
   };
 }
 

@@ -3,7 +3,7 @@
     <div class="page-head">
       <div class="page-head-main">
         <h2 class="page-title">图书借阅</h2>
-        <p class="page-hint">可借图书列表：点击「借阅」选择应还日期</p>
+        <p class="page-hint">点封面看详情；借阅请点卡片上的「借阅」</p>
       </div>
     </div>
 
@@ -33,51 +33,45 @@
       <el-button size="small" text @click="fetchBooks">重新加载</el-button>
     </el-alert>
 
-    <el-card shadow="never" class="table-card">
-      <el-table
-        v-loading="loading"
-        :data="books"
-        stripe
-        style="width: 100%"
-        empty-text=""
-        :row-class-name="fxRowClass"
-        :row-style="fxRowStyle"
-      >
-        <template #empty>
-          <FxEmpty text="暂无图书，换个关键词试试" />
-        </template>
-        <el-table-column prop="name" label="书名" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="author" label="作者" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="publish" label="出版社" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="isbn" label="ISBN" min-width="140" />
-        <el-table-column prop="price" label="价格(¥)" width="100" align="right" header-align="right" class-name="num-col">
-          <template #default="{ row }">
-            <span class="num-cell">
-              <FxNumber :value="row.price" />
+    <div v-loading="loading" class="cover-wall-wrap">
+      <div v-if="books.length" class="cover-wall fx-stagger">
+        <article
+          v-for="(book, i) in books"
+          :key="book.bookId"
+          class="book-card fx-hover-lift"
+          :style="{ '--i': i }"
+          tabindex="0"
+          role="link"
+          :aria-label="`查看《${book.name}》详情`"
+          @click="goDetail(book)"
+          @keydown.enter="goDetail(book)"
+        >
+          <div class="book-card-cover">
+            <BookCover :book="book" />
+            <span v-if="book.number <= 0" class="lib-tag lib-tag--nostock book-card-nostock">
+              无库存
             </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="number" label="在馆可借" width="100" align="right" header-align="right" class-name="num-col">
-          <template #default="{ row }">
-            <span class="num-cell">
-              <FxNumber v-if="row.number > 0" :value="row.number" />
-              <span v-else class="lib-tag lib-tag--nostock">无库存</span>
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.number > 0"
-              type="primary"
-              size="small"
-              @click="openLendDialog(row)"
-            >借阅</el-button>
-            <el-button v-else size="small" class="lib-btn-ghost" disabled>无库存</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+          </div>
+
+          <div class="book-card-body">
+            <h3 class="book-card-name" :title="book.name">{{ book.name }}</h3>
+            <p class="book-card-author" :title="book.author">{{ book.author || '—' }}</p>
+            <div class="book-card-foot">
+              <span class="book-card-num">在馆可借 <b :class="book.number > 0 ? 'num-ok' : 'num-none'">{{ book.number }}</b></span>
+              <el-button
+                v-if="book.number > 0"
+                type="primary"
+                size="small"
+                @click.stop="openLendDialog(book)"
+              >借阅</el-button>
+              <el-button v-else size="small" class="lib-btn-ghost" disabled @click.stop>无库存</el-button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <FxEmpty v-else-if="!loading" text="暂无图书，换个关键词试试" />
+    </div>
 
     <el-dialog
       v-model="lendDialogVisible"
@@ -115,10 +109,8 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import {
-  ElCard,
-  ElTable,
-  ElTableColumn,
   ElInput,
   ElButton,
   ElDialog,
@@ -135,15 +127,9 @@ import { createLend, isoDatePlus, todayISO } from '../../api/lends'
 import { extractErrorMessage } from '../../api/client'
 import type { Book } from '../../api/types'
 import FxEmpty from '../../fx/FxEmpty.vue'
-import FxNumber from '../../fx/FxNumber.vue'
+import BookCover from '../../fx/BookCover.vue'
 
-/** 表格行：hover 滑光 + 逐行 stagger 渐入（--i 由 row 索引给出） */
-function fxRowClass() {
-  return 'fx-shimmer-row fx-stagger-row'
-}
-function fxRowStyle({ rowIndex }: { rowIndex: number }) {
-  return { '--i': String(rowIndex) }
-}
+const router = useRouter()
 
 const keyword = ref('')
 const books = ref<Book[]>([])
@@ -176,6 +162,10 @@ async function fetchBooks() {
 
 function onSearch() {
   fetchBooks()
+}
+
+function goDetail(book: Book) {
+  router.push(`/reader/book/${book.bookId}`)
 }
 
 function openLendDialog(book: Book) {
@@ -222,4 +212,67 @@ onMounted(fetchBooks)
 .lend-book-info { margin-bottom: var(--lib-sp-4); }
 .lend-form { margin-top: 0; }
 .date-hint { font-size: var(--lib-font-caption); color: var(--lib-text-3); margin-top: var(--lib-sp-1); }
+
+/* ---------- 封面书墙：≥1280 6列 / 1024–1279 5列 / 768–1023 4列 / <768 2列 ---------- */
+.cover-wall-wrap { min-height: 120px; }
+.cover-wall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--lib-sp-4);
+}
+@media (max-width: 1279px) { .cover-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 1023px) { .cover-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 767px)  { .cover-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.book-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--lib-r-md);
+  background: var(--lib-bg-card);
+  box-shadow: var(--lib-shadow-1);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--lib-dur-normal) var(--lib-ease), box-shadow var(--lib-dur-normal) ease;
+  will-change: transform;
+  outline: none;
+}
+.book-card:hover, .book-card:focus-visible { box-shadow: var(--lib-shadow-2); }
+.book-card:focus-visible { box-shadow: var(--lib-ring), var(--lib-shadow-2); }
+
+.book-card-cover { position: relative; padding: var(--lib-sp-3) var(--lib-sp-3) 0; }
+.book-card-nostock {
+  position: absolute;
+  top: calc(var(--lib-sp-3) + 6px);
+  right: calc(var(--lib-sp-3) + 6px);
+  background: rgba(244, 244, 245, 0.94) !important;
+  backdrop-filter: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.book-card-body { display: flex; flex-direction: column; gap: 2px; padding: var(--lib-sp-2) var(--lib-sp-3) var(--lib-sp-3); }
+.book-card-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: var(--lib-w-bold);
+  color: var(--lib-text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.book-card-author {
+  margin: 0;
+  font-size: var(--lib-font-caption);
+  color: var(--lib-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.book-card-foot { margin-top: var(--lib-sp-2); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.book-card-num { font-size: var(--lib-font-caption); color: var(--lib-text-3); white-space: nowrap; }
+.book-card-num b { font-weight: var(--lib-w-bold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .book-card { transition: none; }
+}
 </style>

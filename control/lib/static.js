@@ -1,12 +1,14 @@
 'use strict';
 
 /**
- * lib/static.js — 单端口部署：后端托管 view/dist 的前端静态产物。
+ * lib/static.js — 单端口部署：后端托管 view/dist 的前端静态产物 + 图书封面目录 /covers。
  *
  * 挂载顺序（在 app.js 里）：
  *   API 路由 → /api/* JSON 404 → staticMiddleware → SPA fallback → 404 JSON → error handler
  *
  * 规则：
+ * - /covers/* → control/data/covers/（books.json 的 cover 字段 "covers/{isbn}.jpg" 相对路径直接可用）
+ *   Cache-Control: public, max-age=604800；找不到 → 404（不落 SPA fallback）
  * - 静态文件命中（带 hash 的 assets/*）→ 长缓存 `public, max-age=31536000, immutable`
  * - index.html → `no-cache`（必须每次拿最新，否则引用旧的 hash 资源）
  * - 非 /api 的 GET + Accept 含 text/html + 不是已知 API 别名 → 发 index.html（SPA fallback）
@@ -18,6 +20,9 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_DIST = path.join(__dirname, '..', '..', 'view', 'dist');
+const DEFAULT_COVERS = path.join(__dirname, '..', 'data', 'covers');
+
+const COVERS_CACHE_CONTROL = 'public, max-age=604800'; // 封面基本不变 → 7 天
 
 /** 旧 API 别名（不在 /api 前缀下的那些）——不得被 SPA fallback 当成页面。 */
 const LEGACY_API_PATHS = new Set(['/register', '/login', '/admin/login', '/admin/register']);
@@ -31,6 +36,11 @@ function isApiPath(p) {
 /** dist 目录：STATIC_DIR 环境变量可覆盖（测试用临时 dist）。 */
 function resolveDistDir() {
   return process.env.STATIC_DIR ? path.resolve(process.env.STATIC_DIR) : DEFAULT_DIST;
+}
+
+/** 封面目录：COVERS_DIR 环境变量可覆盖（测试用临时 covers）。 */
+function resolveCoversDir() {
+  return process.env.COVERS_DIR ? path.resolve(process.env.COVERS_DIR) : DEFAULT_COVERS;
 }
 
 /** dist 不存在时的中文提示页（200，告诉用户怎么修，而不是 500）。 */
@@ -72,6 +82,19 @@ function setStaticHeaders(res, filePath) {
 function createStaticMiddleware() {
   const express = require('express');
   const router = express.Router();
+
+  // 0) 图书封面：/covers/* → control/data/covers/（必须在 dist static 与 SPA fallback 之前）
+  router.use(
+    '/covers',
+    express.static(resolveCoversDir(), {
+      fallthrough: true,
+      setHeaders(res) {
+        res.setHeader('Cache-Control', COVERS_CACHE_CONTROL);
+      },
+    })
+  );
+  // 封面没命中 → 404（不能让 SPA fallback 把缺的 .jpg 变成 index.html）
+  router.use('/covers', (req, res) => res.status(404).json({ error: '封面不存在' }));
 
   // 1) 静态文件（先查文件系统语义：命中就直接返回）
   router.use((req, res, next) => {
@@ -117,4 +140,11 @@ function createStaticMiddleware() {
   return router;
 }
 
-module.exports = { createStaticMiddleware, isApiPath, resolveDistDir, DEFAULT_DIST };
+module.exports = {
+  createStaticMiddleware,
+  isApiPath,
+  resolveDistDir,
+  resolveCoversDir,
+  DEFAULT_DIST,
+  DEFAULT_COVERS,
+};

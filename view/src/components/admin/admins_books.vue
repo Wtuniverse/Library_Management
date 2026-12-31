@@ -36,51 +36,44 @@
       <el-button size="small" text @click="fetchBooks">重新加载</el-button>
     </el-alert>
 
-    <el-card shadow="never" class="table-card">
-      <el-table
-        v-loading="loading"
-        :data="books"
-        stripe
-        style="width: 100%"
-        empty-text=""
-        :row-class-name="fxRowClass"
-        :row-style="fxRowStyle"
-      >
-        <template #empty>
-          <FxEmpty text="暂无图书" />
-        </template>
-        <el-table-column prop="bookId" label="编号" width="70" align="right" header-align="right" class-name="num-col">
-          <template #default="{ row }">
-            <span class="num-cell">{{ row.bookId }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="name" label="书名" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="author" label="作者" min-width="110" show-overflow-tooltip />
-        <el-table-column prop="publish" label="出版社" min-width="140" show-overflow-tooltip />
-        <el-table-column prop="isbn" label="ISBN" min-width="140" />
-        <el-table-column prop="price" label="价格(¥)" width="100" align="right" header-align="right" class-name="num-col">
-          <template #default="{ row }">
-            <span class="num-cell">
-              <FxNumber :value="row.price" />
+    <div v-loading="loading" class="cover-wall-wrap">
+      <div v-if="books.length" class="cover-wall fx-stagger">
+        <article
+          v-for="(book, i) in books"
+          :key="book.bookId"
+          class="book-card fx-hover-lift"
+          :style="{ '--i': i }"
+          tabindex="0"
+          role="link"
+          :aria-label="`查看《${book.name}》详情`"
+          @click="goDetail(book)"
+          @keydown.enter="goDetail(book)"
+        >
+          <div class="book-card-cover">
+            <BookCover :book="book" />
+            <span v-if="book.number <= 0" class="lib-tag lib-tag--nostock book-card-nostock">
+              无库存
             </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="number" label="在馆可借" width="100" align="right" header-align="right" class-name="num-col">
-          <template #default="{ row }">
-            <span class="num-cell">
-              <FxNumber :value="row.number" />
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button size="small" @click="openEdit(row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+            <!-- hover 浮层：编辑 / 删除 -->
+            <div class="book-card-actions">
+              <el-button size="small" @click.stop="openEdit(book)">编辑</el-button>
+              <el-button size="small" type="danger" @click.stop="handleDelete(book)">删除</el-button>
+            </div>
+          </div>
 
-    </el-card>
+          <div class="book-card-body">
+            <h3 class="book-card-name" :title="book.name">{{ book.name }}</h3>
+            <p class="book-card-author" :title="book.author">{{ book.author || '—' }}</p>
+            <div class="book-card-foot">
+              <span class="book-card-num">在馆可借 <b :class="book.number > 0 ? 'num-ok' : 'num-none'">{{ book.number }}</b></span>
+              <span class="book-card-price">¥{{ book.price }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <FxEmpty v-else-if="!loading" text="暂无图书" />
+    </div>
 
     <el-dialog
       v-model="editVisible"
@@ -121,9 +114,6 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  ElCard,
-  ElTable,
-  ElTableColumn,
   ElInput,
   ElButton,
   ElDialog,
@@ -139,14 +129,7 @@ import { deleteBook, listBooks, updateBook } from '../../api/books'
 import { extractErrorMessage } from '../../api/client'
 import type { Book } from '../../api/types'
 import FxEmpty from '../../fx/FxEmpty.vue'
-import FxNumber from '../../fx/FxNumber.vue'
-
-function fxRowClass() {
-  return 'fx-shimmer-row fx-stagger-row'
-}
-function fxRowStyle({ rowIndex }: { rowIndex: number }) {
-  return { '--i': String(rowIndex) }
-}
+import BookCover from '../../fx/BookCover.vue'
 
 const router = useRouter()
 const keyword = ref('')
@@ -191,6 +174,10 @@ async function fetchBooks() {
 
 function onSearch() {
   fetchBooks()
+}
+
+function goDetail(book: Book) {
+  router.push(`/admin/book/${book.bookId}`)
 }
 
 function openEdit(row: Book) {
@@ -255,4 +242,85 @@ onMounted(fetchBooks)
 .page { width: 100%; }
 .search-input { flex: 1 1 240px; max-width: 400px; }
 .load-error { margin-bottom: var(--lib-sp-3); }
+
+/* ---------- 封面书墙：≥1280 6列 / 1024–1279 5列 / 768–1023 4列 / <768 2列 ---------- */
+.cover-wall-wrap { min-height: 120px; }
+.cover-wall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--lib-sp-4);
+}
+@media (max-width: 1279px) { .cover-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 1023px) { .cover-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 767px)  { .cover-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.book-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--lib-r-md);
+  background: var(--lib-bg-card);
+  box-shadow: var(--lib-shadow-1);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--lib-dur-normal) var(--lib-ease), box-shadow var(--lib-dur-normal) ease;
+  will-change: transform;
+  outline: none;
+}
+.book-card:hover, .book-card:focus-visible { box-shadow: var(--lib-shadow-2); }
+.book-card:focus-visible { box-shadow: var(--lib-ring), var(--lib-shadow-2); }
+
+.book-card-cover { position: relative; padding: var(--lib-sp-3) var(--lib-sp-3) 0; }
+.book-card-nostock {
+  position: absolute;
+  top: calc(var(--lib-sp-3) + 6px);
+  right: calc(var(--lib-sp-3) + 6px);
+  background: rgba(244, 244, 245, 0.94) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* hover 浮层：编辑/删除 */
+.book-card-actions {
+  position: absolute;
+  left: var(--lib-sp-3);
+  right: var(--lib-sp-3);
+  bottom: 6px;
+  display: flex;
+  justify-content: center;
+  gap: var(--lib-sp-2);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--lib-dur-fast) ease, transform var(--lib-dur-fast) ease;
+  pointer-events: none;
+}
+.book-card:hover .book-card-actions,
+.book-card:focus-within .book-card-actions { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+.book-card-body { display: flex; flex-direction: column; gap: 2px; padding: var(--lib-sp-2) var(--lib-sp-3) var(--lib-sp-3); }
+.book-card-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: var(--lib-w-bold);
+  color: var(--lib-text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.book-card-author {
+  margin: 0;
+  font-size: var(--lib-font-caption);
+  color: var(--lib-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.book-card-foot { margin-top: var(--lib-sp-2); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.book-card-num { font-size: var(--lib-font-caption); color: var(--lib-text-3); white-space: nowrap; }
+.book-card-num b { font-weight: var(--lib-w-bold); }
+.book-card-price { font-size: var(--lib-font-caption); color: var(--lib-text-3); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .book-card { transition: none; }
+  .book-card-actions { transition: none; }
+}
 </style>

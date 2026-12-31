@@ -107,6 +107,7 @@ router.post('/', requireAuth, (req, res) => {
     number: Number(body.number),
     category: body.category == null ? '' : body.category,
     description: body.description == null ? '' : body.description,
+    cover: body.cover == null ? '' : body.cover, // 封面相对路径（covers/{isbn}.jpg）或 ''（前端生成封面兜底）
   };
   books.push(newBook);
   store.saveBooks(books);
@@ -132,7 +133,7 @@ router.put('/:id', requireAuth, (req, res) => {
   }
 
   const merged = { ...books[idx] };
-  const allowed = ['name', 'author', 'publish', 'isbn', 'price', 'number', 'category', 'description'];
+  const allowed = ['name', 'author', 'publish', 'isbn', 'price', 'number', 'category', 'description', 'cover'];
   for (const k of allowed) {
     if (body[k] !== undefined) merged[k] = body[k];
   }

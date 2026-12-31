@@ -28,6 +28,12 @@ fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets', 'index-abc123.js'), 'console.log("app");', 'utf8');
 process.env.STATIC_DIR = DIST;
 
+// 临时 covers：一张能认出是 jpeg 的假封面（SOI ... EOI 最小字节）
+const COVERS = fs.mkdtempSync(path.join(os.tmpdir(), 'lib-mgmt-covers-'));
+const JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
+fs.writeFileSync(path.join(COVERS, '9787530216835.jpg'), JPEG_BYTES);
+process.env.COVERS_DIR = COVERS;
+
 const { startServer, stopServer } = require('./support/helpers');
 
 let baseUrl;
@@ -45,6 +51,7 @@ before(async () => {
 after(async () => {
   await stopServer();
   fs.rmSync(DIST, { recursive: true, force: true });
+  fs.rmSync(COVERS, { recursive: true, force: true });
 });
 
 test('GET / (Accept: text/html) → 200 index.html', async () => {
@@ -122,4 +129,20 @@ test('dist 不存在 → 200 中文提示页（不是 500）；/api 仍 JSON 404
   } finally {
     process.env.STATIC_DIR = prev;
   }
+});
+
+// ---- 图书封面托管：/covers/* → control/data/covers/ ----
+
+test('GET /covers/{isbn}.jpg → 200 image/jpeg + Cache-Control: public, max-age=604800', async () => {
+  const r = await raw('/covers/9787530216835.jpg');
+  assert.equal(r.status, 200);
+  assert.match(r.ct, /image\/jpeg/);
+  assert.equal(r.cc, 'public, max-age=604800');
+});
+
+test('GET /covers/不存在.jpg → 404（不被 SPA fallback 吞成 index.html）', async () => {
+  const r = await raw('/covers/does-not-exist.jpg', { headers: { Accept: 'text/html' } });
+  assert.equal(r.status, 404);
+  // 404 是 JSON 还是空 404 都行（这里实现为 JSON）
+  assert.match(r.ct, /application\/json/);
 });

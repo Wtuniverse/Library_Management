@@ -14,6 +14,8 @@ export interface Book {
   number: number
   category?: string
   description?: string
+  /** 封面相对路径（covers/{isbn}.jpg）；空串 = 前端生成封面兜底 */
+  cover?: string
 }
 
 /** 新增/编辑书的表单载荷 */
@@ -26,6 +28,7 @@ export interface BookPayload {
   number: number
   category?: string
   description?: string
+  cover?: string
 }
 
 /** 三态（business-rules v1）：borrowed → returning → returned */

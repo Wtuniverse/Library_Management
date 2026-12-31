@@ -67,12 +67,13 @@
 | `lib/routes/` | `auth.js` / `books.js` / `lends.js` / `legacy.js`（旧路径兼容） |
 | `lib/middleware/auth.js` | `signToken` / `requireAuth` / `requireAdmin` / `optionalAuth`（JWT 7 天，role: reader\|admin） |
 | `lib/services/lends.js` | 借阅状态机纯领域函数 `createLend` 等（新/旧借书接口共用） |
-| `lib/static.js` | 单端口托管 `view/dist`：static + SPA fallback（GET+text/html）；assets 长缓存 / index.html no-cache；缺 dist → 200 中文提示页；`STATIC_DIR` 可覆盖（测试） |
+| `lib/static.js` | 单端口托管 `view/dist`：static + SPA fallback（GET+text/html）；assets 长缓存 / index.html no-cache；缺 dist → 200 中文提示页；`STATIC_DIR` 可覆盖（测试）；**`/covers/` → data/covers/（`COVERS_DIR` 可覆盖，max-age=604800，缺 → 404）** |
 | `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据；`static.test.js` 用临时 dist；`business-rules.test.js` 验 business-rules v1 逐条 |
 | `scripts/migrate.js` | 一次性迁移脚本（幂等）：旧 lend_list → id/status/dueDate/returnedAt/renewCount |
 | `data/users.json` | 读者用户（bcrypt 密码） |
 | `data/admins.json` | 管理员（username/password/securityCode） |
-| `data/books.json` | 14 本书（已补 `category` / `description` 空串） |
+| `data/books.json` | 14 本书（已补 `category` / `description` 空串；`cover` 9 张有值 `covers/{isbn}.jpg` / 5 张空串） |
+| `data/covers/` | 9 张封面 jpg（按 isbn 命名），`/covers/{isbn}.jpg` 托管 |
 | `data/lend_list.json` | 8 条借阅记录（已迁移：id 1-8、status borrowed、dueDate） |
 | `data/backup-original/` | 迁移前原数据备份（`ls control/data/backup-original/` 可复算） |
 | `data/borrower.json` | 废弃的旧文件，没被 server.js 引用 |
@@ -93,7 +94,8 @@
 | `src/styles/` | 设计规范落地（docs/design-spec.md）：`tokens.css`（--lib-* 中性 token + .theme-reader/.theme-admin 两套皮肤）、`theme.css`（EP 变量覆盖 + 按钮/表格/标签/表单/弹窗/卡片精修）|
 | `docs/ia-spec.md` | 信息架构规范 v1（覆盖 design-spec §11.3 导航）：一级导航 3 项 + 用户名 el-dropdown；工作台；R1-R4 |
 | `src/components/AppLayout.vue` | 顶部导航：一级 3 项（读者 首页/图书借阅/我的借阅；管理 工作台/图书管理/借阅管理）+ 用户名 el-dropdown（读者：个人信息/修改密码/退出；管理：修改密码/退出）|
-| `src/fx/` | 特效层：`manager.ts`（全站唯一 rAF 管理器 + reduced-motion 探测）、`ParticleField.vue`（登录页全屏粒子+鼠标连线 Canvas）、`useTilt.ts` / `useReducedMotion.ts` / `useCountUp.ts`、`FxEmpty.vue`（空态插画）、`fx.css`（keyframes + stagger/呼吸/脉动/转场） |
+| `src/fx/` | 特效层：`manager.ts`（全站唯一 rAF 管理器 + reduced-motion 探测）、`ParticleField.vue`（登录页全屏粒子+鼠标连线 Canvas）、`useTilt.ts` / `useReducedMotion.ts` / `useCountUp.ts`、`FxEmpty.vue`（空态插画）、`BookCover.vue`（书封：真图或按 bookId 哈希色相生成封面，img onerror 兜底）、`fx.css`（keyframes + stagger/呼吸/脉动/转场） |
+| `src/components/book_detail.vue` | 图书详情页（reader/admin 共用，`mode` prop）：大封面+信息+借阅；路由 `/reader/book/:id`、`/admin/book/:id` |
 | `env.d.ts` | vite/client + `*.vue` 模块 shim + `VITE_API_BASE_URL` 类型 |
 
 ## §4 工具与流程

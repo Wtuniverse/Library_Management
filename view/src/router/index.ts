@@ -36,6 +36,7 @@ const router = createRouter({
       children: [
         { path: 'introduce', name: 'reader_introduce', component: () => import('../components/reader/readers_introduce.vue') },
         { path: 'book', name: 'reader_book', component: () => import('../components/reader/readers_books.vue') },
+        { path: 'book/:id', name: 'reader_book_detail', props: { mode: 'reader' }, component: () => import('../components/book_detail.vue') },
         { path: 'lendlist', name: 'reader_lendlist', component: () => import('../components/reader/readers_lend_list.vue') },
         { path: 'info', name: 'reader_info', component: () => import('../components/reader/readers_info.vue') },
         { path: 'repassword', name: 'reader_repassword', component: () => import('../components/repasswd.vue') },
@@ -50,6 +51,7 @@ const router = createRouter({
       children: [
         { path: 'introduce', name: 'admin_introduce', component: () => import('../components/admin/admins_introduce.vue') },
         { path: 'book', name: 'admin_book', component: () => import('../components/admin/admins_books.vue') },
+        { path: 'book/:id', name: 'admin_book_detail', props: { mode: 'admin' }, component: () => import('../components/book_detail.vue') },
         { path: 'bookadd', name: 'admin_bookadd', component: () => import('../components/admin/admins_books_add.vue') },
         { path: 'lendlist', name: 'admin_lendlist', component: () => import('../components/admin/admins_lend_list.vue') },
         { path: 'repassword', name: 'admin_repassword', component: () => import('../components/repasswd.vue') },

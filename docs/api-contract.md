@@ -19,10 +19,13 @@
 ### Book（books.json）
 ```json
 { "bookId": 1, "name": "大雪中的山庄", "author": "东野圭吾", "publish": "北京十月文艺出版社",
-  "isbn": "9787530216835", "price": 35, "number": 0, "category": "", "description": "" }
+  "isbn": "9787530216835", "price": 35, "number": 0, "category": "", "description": "",
+  "cover": "covers/9787530216835.jpg" }
 ```
 - `number`: **在馆可借册数**（非负整数）。
 - 新增字段 `category`、`description` 可为空字符串，旧数据缺失时要容忍（读取时补默认值）。
+- `cover`: `string`。**封面图的相对路径**（如 `covers/{isbn}.jpg`，由后端 `GET /covers/{isbn}.jpg` 托管，`Cache-Control: public, max-age=604800`）；
+  **空串 `""` = 无封面，前端用生成封面兜底**。旧数据缺失时要容忍（读取时补 `""`）。
 - 新增字段 `total`: 馆藏总量 = 在借数 + number。**可选**：若实现，必须始终 `total === number + 在借数`。
   简化建议：不存 `total`，用 `number` 表示在馆可借数即可。
 

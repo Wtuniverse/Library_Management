@@ -146,3 +146,25 @@ test('图书接口需登录：无 token 401', async () => {
   const res = await api('GET', '/api/books');
   assert.equal(res.status, 401);
 });
+
+test('Book.cover：老数据缺字段 → 默认空串；POST 带 cover 原样返回并可 GET 回读', async () => {
+  // fixtures 的 books 没有 cover 字段 → normalizeBook 补 ''
+  const old = await api('GET', '/api/books/1', { token });
+  assert.equal(old.status, 200);
+  assert.equal(old.body.cover, '');
+
+  const created = await api('POST', '/api/books', {
+    token,
+    body: { name: '有封面', author: 'a', publish: 'b', isbn: '77770001', price: 1, number: 1, cover: 'covers/77770001.jpg' },
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.cover, 'covers/77770001.jpg');
+
+  const got = await api('GET', `/api/books/${created.body.bookId}`, { token });
+  assert.equal(got.body.cover, 'covers/77770001.jpg');
+
+  // PUT 可改 cover
+  const upd = await api('PUT', `/api/books/${created.body.bookId}`, { token, body: { cover: '' } });
+  assert.equal(upd.status, 200);
+  assert.equal(upd.body.cover, '');
+});
