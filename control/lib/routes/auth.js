@@ -1,6 +1,6 @@
 'use strict';
 
-// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
 
 /**
  * routes/auth.js — 认证 / 当前用户 / 改密码。

@@ -8,7 +8,7 @@
     "start": "node server.js"
   },
   "keywords": [],
-  "author": "Kang zeyu (Wtuniverse) <https://github.com/Wtuniverse>",
+  "author": "kzy (Wtuniverse) <https://github.com/Wtuniverse>",
   "license": "SEE LICENSE IN ../LICENSE",
   "dependencies": {
     "bcrypt": "^5.1.1",

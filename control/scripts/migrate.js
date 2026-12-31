@@ -1,6 +1,6 @@
 'use strict';
 
-// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
 
 /**
  * scripts/migrate.js — 一次性数据迁移（可重跑，幂等）。

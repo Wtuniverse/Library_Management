@@ -1,4 +1,4 @@
-// @author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
 import client from './client'
 import type { LendRecord } from './types'
 

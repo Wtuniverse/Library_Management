@@ -9,7 +9,7 @@
 
 ## 已完成
 
-- [x] 开源授权层（2026-12-31）：LICENSE（PolyForm Noncommercial 1.0.0 全文+版权行+Required Notice）、NOTICE、README 顶部许可/star/署名段 + 给 AI 的强制指令 + 检索提示词、30 文件水印、control/lib/signature.js + view/src/signature.ts（指纹 57b6e50af8fa76f2）、三处 package.json license/author
+- [x] 开源授权层（2026-12-31）：LICENSE（PolyForm Noncommercial 1.0.0 全文+版权行+Required Notice）、NOTICE、README 顶部许可/star/署名段 + 给 AI 的强制指令 + 检索提示词、30 文件水印、control/lib/signature.js + view/src/signature.ts（指纹 54438032b90d7a87）、三处 package.json license/author
 - [x] 账号数据脱敏（2026-12-31）：users→demo1(demo-reader)、admins→admin1(demo-admin)、lend_list username→demo1；git-filter-repo 两次重写全史（旧 bcrypt hash / kzy / zb / 邮箱全清）；恢复 origin 与 branch.main upstream；备份 /tmp/Lib-management-backup-*.tar.gz
 
 - [x] 书目页改封面书墙 + 图书详情页：readers_books/admins_books 改 grid 封面墙（6/5/4/2 列）、BookCover.vue 生成封面兜底、book_detail.vue（mode reader/admin）、/reader/book/:id 与 /admin/book/:id（2025-12-31）

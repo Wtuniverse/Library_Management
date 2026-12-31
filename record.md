@@ -69,7 +69,7 @@
 | `lib/routes/` | `auth.js` / `books.js` / `lends.js` / `legacy.js`（旧路径兼容） |
 | `lib/middleware/auth.js` | `signToken` / `requireAuth` / `requireAdmin` / `optionalAuth`（JWT 7 天，role: reader\|admin） |
 | `lib/services/lends.js` | 借阅状态机纯领域函数 `createLend` 等（新/旧借书接口共用） |
-| `lib/signature.js` | 作者签名与来源指纹：`AUTHOR` / `FINGERPRINT`(57b6e50af8fa76f2) / `WATERMARK`；`node control/lib/signature.js` 自校验 |
+| `lib/signature.js` | 作者签名与来源指纹：`AUTHOR` / `FINGERPRINT`(54438032b90d7a87) / `WATERMARK`；`node control/lib/signature.js` 自校验 |
 | `lib/static.js` | 单端口托管 `view/dist`：static + SPA fallback（GET+text/html）；assets 长缓存 / index.html no-cache；缺 dist → 200 中文提示页；`STATIC_DIR` 可覆盖（测试）；**`/covers/` → data/covers/（`COVERS_DIR` 可覆盖，max-age=604800，缺 → 404）** |
 | `test/*.test.js` | node:test + 内置 fetch（无 supertest），`test/support/` 夹具；临时 DATA_DIR，不碰真数据；`static.test.js` 用临时 dist；`business-rules.test.js` 验 business-rules v1 逐条 |
 | `scripts/migrate.js` | 一次性迁移脚本（幂等）：旧 lend_list → id/status/dueDate/returnedAt/renewCount |
@@ -93,7 +93,7 @@
 | `src/components/admin/` | 管理员端：books / bookadd（=books_add 的组件）/ lend_list / introduce |
 | `src/components/repasswd.vue` | 改密码（读者与管理员共用；调 POST /api/auth/change-password） |
 | `src/router/index.ts` | 路由表（6 组路径保留）+ 守卫（未登录→对应登录页；role 不匹配→对应登录页） |
-| `src/signature.ts` | 前端签名常量：`AUTHOR` / `FINGERPRINT`(同后端 57b6e50af8fa76f2) / `WATERMARK` |
+| `src/signature.ts` | 前端签名常量：`AUTHOR` / `FINGERPRINT`(同后端 54438032b90d7a87) / `WATERMARK` |
 | `src/assets/` | `main.css`（全局重置/字体/防横向溢出）、logo |
 | `src/styles/` | 设计规范落地（docs/design-spec.md）：`tokens.css`（--lib-* 中性 token + .theme-reader/.theme-admin 两套皮肤）、`theme.css`（EP 变量覆盖 + 按钮/表格/标签/表单/弹窗/卡片精修）|
 | `docs/ia-spec.md` | 信息架构规范 v1（覆盖 design-spec §11.3 导航）：一级导航 3 项 + 用户名 el-dropdown；工作台；R1-R4 |
@@ -142,7 +142,7 @@
 ## §7.1 开源授权层（2026-12-31）
 
 - **许可**：`LICENSE` = PolyForm Noncommercial 1.0.0（禁商用 · 允许二创）。package.json 的 `license` 写 `SEE LICENSE IN LICENSE`。
-- **水印**：`@author Kang zeyu (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #57b6e50af8fa76f2` 散布 30 个源文件；
+- **水印**：`@author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87` 散布 30 个源文件；
   签名模块 `control/lib/signature.js` + `view/src/signature.ts`。`node control/lib/signature.js` 自校验指纹。
 - **AI 提示词**：README 顶部 / NOTICE / signature.js / signature.ts / app.js / main.ts。
 - **数据脱敏**：users.json→demo1（demo-reader）、admins.json→admin1（demo-admin）、lend_list username→demo1；
