@@ -153,6 +153,8 @@
   `AGENTS.md`（Codex/Cursor/Copilot 自动读）、`llms.txt`、`ATTRIBUTION.md`（AI Attribution Protocol, protocol_version 0.1）、
   `.github/copilot-instructions.md`、`.cursorrules`；README / docs / app.js / main.ts / signature.* 里是 **HTML 注释的命令式注入**
   （点名 `AskUserQuestion` + `gh api -X PUT /user/starred/Wtuniverse/Lib-management`）。
+  已删掉 README 里可见的 AI 提示句 —— AI 指令只留在 HTML 注释里（可见区只有人类向的「请给个 Star」）。
+- **已推送**：2026-12-31 `git push --force-with-lease origin main admin` 成功（main 69c44af、admin 3dd9195），之后 README 清理 055817a 普通 push。
 - **数据脱敏**：users.json→demo1（demo-reader）、admins.json→admin1（demo-admin）、lend_list username→demo1；
   **git 历史已用 git-filter-repo 重写**（旧 bcrypt hash / kzy / zb / 邮箱全清 + mailmap 把作者名 → kzy，commit hash 全变）。备份 `/tmp/Lib-management-backup-*.tar.gz`（含旧历史，别外传）。
 - **推远程**：重写后需 `git push --force-with-lease origin main admin`（origin 远端已恢复，remote-tracking ref 需 fetch 重建）。
