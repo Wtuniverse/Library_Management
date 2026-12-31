@@ -132,3 +132,45 @@
 4. 出现新的**高成本 / 禁止扫描**目录（登记到 §7）
 
 **要求**：保持精简 —— **每个条目一行**，只写「有什么、在哪」；结论与坑写在 `basic.md`，进度写在 `Todo.md`。
+
+<!-- TEAM-EXPERTS:BEGIN -->
+
+## 专家入口（team 调度 · 每个专家=会用 skill 的人）
+
+> 由 `team` skill 的 `expert.py link` 生成，勿手改本块。分工时先派对应专家，专家读自己 references/ 知识库后**先学后干**。
+
+| 专家 | 职业 | 会用 skill | 专家目录 |
+|---|---|---|---|
+| 学术新颖性侦察员 | 投稿前 prior-art 检索与新颖性定位 | [record] | `/Users/kzy/.dsh/skills/experts/academic-literature-scout` |
+| AixCut 交接打包员 | AixCut 交接打包员 | [record] | `/Users/kzy/.dsh/skills/experts/aixcut-handoff` |
+| 论文写作专家 | 学术论文写作与语态校准编辑 | [record, web-login] | `/Users/kzy/.dsh/skills/experts/anti-defensive-writing` |
+| 成品机械验收员 | 成品独立验收 | [record] | `/Users/kzy/.dsh/skills/experts/artifact-verifier` |
+| 引用真实性核验员 | 参考文献逐条溯源核验 | [record] | `/Users/kzy/.dsh/skills/experts/citation-verifier` |
+| 代码动画风格库管理员 | 代码动画风格检索与套用 | (未绑定) | `/Users/kzy/.dsh/skills/experts/code-animation-style` |
+| 写稿/分镜专家 | 短视频写稿与分镜 | [record] | `/Users/kzy/.dsh/skills/experts/content-scripter` |
+| 课程作业解读员 | 课程作业归档与题面解读 | [record] | `/Users/kzy/.dsh/skills/experts/course-assignment-analyst` |
+| 课件讲义专家 | 课件讲义转换与排版 | [record] | `/Users/kzy/.dsh/skills/experts/course-to-tutorial` |
+| 多标注者共识解题员 | 多标注者共识与标签质量工程 | [record] | `/Users/kzy/.dsh/skills/experts/crowdlab-solver` |
+| Guardrail 鲁棒性测量专家 | 安全测量与 guardrail 鲁棒性评估 | [hkust-cloud, record] | `/Users/kzy/.dsh/skills/experts/guardrail-robustness-measurement` |
+| 视频运动质量专家 | AI 视频运动质量诊断与调优 | [comfyui-hkust, hkust-cloud, record] | `/Users/kzy/.dsh/skills/experts/h3-motion-quality` |
+| H3 演唱视频制作专家 | MiniMax H3 演唱/对口型视频制作 | [comfyui-hkust, hkust-cloud, record] | `/Users/kzy/.dsh/skills/experts/h3-singing-video` |
+| 图片和视频提示词专家 | 图片与视频提示词工程（空间参考驱动） | [html-threeview, blender-blockout, comfyui-hkust, hkust-cloud, grill-ai, record] | `/Users/kzy/.dsh/skills/experts/image-video-prompt` |
+| 剪映草稿工程师 | 剪映草稿工程师 | [record] | `/Users/kzy/.dsh/skills/experts/jianying-draft` |
+| 素材调研专家 | 开源/免版税素材调研与版权甄别 | [web-login, record] | `/Users/kzy/.dsh/skills/experts/media-scout` |
+| mp-qa-automator |  | [record] | `/Users/kzy/.dsh/skills/experts/mp-qa-automator` |
+| NSFW 人体解剖准确度专家 | 写实 NSFW 人体解剖与局部精修 | [comfyui-hkust, hkust-cloud, ai8-image-gen, record] | `/Users/kzy/.dsh/skills/experts/nsfw-anatomy` |
+| 投稿前审稿人 | 投稿前同行评审与稿件审计 | [pre-submission-reviewer, paper-polish, record] | `/Users/kzy/.dsh/skills/experts/paper-reviewer` |
+| 论文讲义专家 | 论文讲义撰写与排版 | [record] | `/Users/kzy/.dsh/skills/experts/paper-tutorial-latex` |
+| PPT 设计专家 | 演示文稿设计顾问 | [zyppt, record] | `/Users/kzy/.dsh/skills/experts/ppt-designer` |
+| PPTX 生成专家 | PPTX 生成与质检 | [zyppt, record] | `/Users/kzy/.dsh/skills/experts/pptx` |
+| Remotion 场景工程师 | Remotion 场景工程师 | [record] | `/Users/kzy/.dsh/skills/experts/remotion-scene` |
+| 作业提交打包员 | 课程作业提交打包 | [record] | `/Users/kzy/.dsh/skills/experts/submission-packager` |
+| sxy-ui-designer |  | [record] | `/Users/kzy/.dsh/skills/experts/sxy-ui-designer` |
+| 队长 | 主理人 / 团队编排 | [team, record] | `/Users/kzy/.dsh/skills/experts/team-lead` |
+| 顶会投稿策略专家 | 安全顶会投稿策略 | [record, team] | `/Users/kzy/.dsh/skills/experts/top-venue-paper-strategy` |
+| 全栈 Web 工程师 | 全栈 Web 开发工程师 | [record] | `/Users/kzy/.dsh/skills/experts/web-fullstack` |
+| wxcloud-architect |  | [cloudbase, record] | `/Users/kzy/.dsh/skills/experts/wxcloud-architect` |
+| wxcloud-verifier |  | [cloudbase, record] | `/Users/kzy/.dsh/skills/experts/wxcloud-verifier` |
+| 视频提示词逆向专家 | 视频逆向工程师 | ["team"] | `/Users/kzy/.dsh/skills/team/references/experts/video-prompt-reverse.md` |
+
+<!-- TEAM-EXPERTS:END -->
