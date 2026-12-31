@@ -15,8 +15,8 @@
 - 前端路由守卫：`router.beforeEach` 读 localStorage jwt+role：未登录 /reader/* → `/`，/admin/* → `/admin_login`；role 不匹配 → 对应登录页 —— 2025-12-31 CDP 实测。
 - 前端日期工具：逾期判定 `status==='borrowed' && dueDate < today`、逾期天数、默认应还日期 today+14 —— 在 `view/src/api/lends.ts`（2025-12-31）。
 
-- Element Plus 默认英文 locale → 内置文案（input-number 校验、日期选择器、空态）会是英文 —— 已修：`main.ts` 里 `app.use(ElementPlus, { locale: zhCn })`（`element-plus/es/locale/lang/zh-cn`），2025-12-31 e2e 发现并确认。
-- `/api/books` 无 page 时后端返回 `{items,total,page,pageSize}` 对象（不是契约原本写的数组）→ 契约已改为此形态，前端 `listBooks` 用 `Array.isArray(d)? d : d.items` 两种都兼容（2025-12-31）。
+- Element Plus 默认英文 locale → 内置文案（input-number 校验、日期选择器、空态）会是英文 —— 已修：`main.ts` 里 `app.use(ElementPlus, { locale: zhCn })`，2025-12-31 e2e 发现并确认。
+- `/api/books` 无 page 时后端返回 `{items,total,page,pageSize}` 对象（不是契约原本写的数组）→ 契约已改为此形态，前端 `listBooks` 用 `Array.isArray(d)? d : d.items` 两种都兼容 —— 2025-12-31 e2e 实测确认。
 
 ## 正确操作
 
