@@ -1,5 +1,5 @@
 {
-  "name": "lib-management",
+  "name": "library-management",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "axios": "^1.7.7",
     "dayjs": "^1.11.13",
     "element-plus": "^2.8.7",
-    "lib-management": "file:",
+    "library-management": "file:",
     "particles.js": "^2.0.0",
     "pinia": "^2.2.4",
     "vue": "^3.5.12",

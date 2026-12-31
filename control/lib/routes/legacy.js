@@ -1,6 +1,6 @@
 'use strict';
 
-// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f
 
 /**
  * routes/legacy.js — 旧路径兼容层（老前端仍会调）。

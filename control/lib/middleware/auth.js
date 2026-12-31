@@ -1,6 +1,6 @@
 'use strict';
 
-// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f
 
 /**
  * middleware/auth.js — JWT 鉴权 + 角色守卫。

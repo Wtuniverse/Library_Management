@@ -1,4 +1,4 @@
-<!-- @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87 -->
+<!-- @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f -->
 <template>
   <div class="app-layout" :class="{ 'is-admin': isAdmin }">
     <!-- 角落漂浮装饰（低透明度几何图形缓动） -->

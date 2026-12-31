@@ -1,5 +1,5 @@
 {
-  "name": "lib-management",
+  "name": "library-management",
   "version": "1.0.0",
   "description": "图书借阅管理系统 · Vue 3 + TypeScript + Element Plus 前端，Express + JSON 后端",
   "private": true,
@@ -7,7 +7,7 @@
   "author": "kzy (Wtuniverse) <https://github.com/Wtuniverse>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Wtuniverse/Lib-management.git"
+    "url": "https://github.com/Wtuniverse/Library_Management.git"
   },
   "scripts": {
     "start": "node control/server.js",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f
 /**
  * fetch-covers.js — 从豆瓣抓取 14 本书的真实封面，失败的书生成极简 SVG 兜底封面。
  * 零第三方依赖，幂等可重跑（已存在且 >3KB 的本地文件直接跳过）。

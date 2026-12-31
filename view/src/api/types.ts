@@ -1,4 +1,4 @@
-// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f
 // 契约类型：唯一事实源 docs/api-contract.md
 
 /** 角色：契约统一用 reader | admin（旧 'user' 已弃用） */

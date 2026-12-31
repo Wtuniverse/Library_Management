@@ -1,6 +1,6 @@
 'use strict';
 
-// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f
 
 /**
  * lib/static.js — 单端口部署：后端托管 view/dist 的前端静态产物 + 图书封面目录 /covers。

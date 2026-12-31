@@ -1,6 +1,6 @@
 'use strict';
 
-// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f
 
 /**
  * routes/lends.js — 借阅状态机 HTTP 层（规则在 services/lends.js）。

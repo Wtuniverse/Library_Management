@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Lib-management #54438032b90d7a87
+// @author kzy (Wtuniverse) · https://github.com/Wtuniverse/Library_Management #72124d628b68b36f
 'use strict';
 
 /**
- * dev.js — 一条命令启动 Lib-management（零依赖，只用 node 内置模块）。
+ * dev.js — 一条命令启动 Library_Management（零依赖，只用 node 内置模块）。
  *
  *   node dev.js             默认：单端口——起后端（托管 view/dist），浏览器只开 :53111
  *   node dev.js --dev        开发模式：后端 + vite 热更（:5173），改前端代码即时生效
