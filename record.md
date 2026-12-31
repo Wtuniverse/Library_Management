@@ -51,7 +51,8 @@
 | `record.md` / `basic.md` / `Todo.md` | 进展记录三件套 |
 | `README.md` | 项目说明 |
 | `.editorconfig` / `.gitignore` / `.vscode/` | 编辑器与仓库配置 |
-| `package.json` / `package-lock.json` | 根 package（只有 axios 依赖） |
+| `package.json` / `package-lock.json` | 根 package（`npm run dev` 一键启动前后端） |
+| `dev.js` | 零依赖启动编排：同时拉起后端+前端，统一日志前缀，整组退出 |
 
 ## §3 子系统
 
