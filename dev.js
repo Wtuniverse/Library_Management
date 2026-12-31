@@ -4,7 +4,7 @@
 /**
  * dev.js — 一条命令启动 Lib-management（零依赖，只用 node 内置模块）。
  *
- *   node dev.js             默认：单端口——起后端（托管 view/dist），浏览器只开 :5000
+ *   node dev.js             默认：单端口——起后端（托管 view/dist），浏览器只开 :53111
  *   node dev.js --dev        开发模式：后端 + vite 热更（:5173），改前端代码即时生效
  *   node dev.js --dev -p 5173
  *   PORT=5123 node dev.js    （两种模式都认 PORT）
@@ -25,7 +25,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = __dirname;
-const PORT = process.env.PORT || '5000';
+// 默认 53111：避开 macOS 隔空播放接收器占用的 5000
+const PORT = process.env.PORT || '53111';
 const DEV_MODE = process.argv.includes('--dev') || process.env.DEV === '1' || process.env.NODE_ENV === 'development';
 const DIST = path.join(ROOT, 'view', 'dist');
 const C = { reset: '\x1b[0m', dim: '\x1b[2m', blue: '\x1b[36m', gold: '\x1b[33m', green: '\x1b[32m', red: '\x1b[31m' };

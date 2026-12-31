@@ -6,7 +6,8 @@
  */
 const app = require('./app');
 
-const PORT = process.env.PORT || 5000;
+// 默认 53111：macOS 的隔空播放接收器（ControlCenter）长期占用 5000，避开常见冲突
+const PORT = process.env.PORT || 53111;
 
 if (require.main === module) {
   app.listen(PORT, () => {

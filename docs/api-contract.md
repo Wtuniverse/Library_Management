@@ -4,7 +4,7 @@
 
 ## 0. 基本约定
 
-- Base URL：`http://localhost:5000`（前端统一从 `view/src/api/client.ts` 的 `baseURL` 取，禁止散落写死）。
+- Base URL：默认同源相对路径（单端口部署，后端默认 `http://localhost:53111`）；分离部署时前端从 `view/src/api/client.ts` 的 `baseURL` 取（`VITE_API_BASE_URL`），禁止散落写死。
 - 请求/响应均为 JSON，UTF-8。
 - 成功：HTTP 200/201，body 为直接的对象/数组（如 `{ "token": "...", "user": {...} }`）。
 - 失败：HTTP 4xx/5xx，body 统一为 `{ "error": "<中文或英文说明>" }`。
@@ -113,7 +113,7 @@
 
 ## 3. 前端调用约定
 
-- 统一走 `view/src/api/client.ts`：axios 实例，`baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'`；
+- 统一走 `view/src/api/client.ts`：axios 实例，`baseURL = import.meta.env.VITE_API_BASE_URL || ''（单端口同源）`；
   请求拦截器自动加 `Authorization: Bearer <localStorage jwt>`；响应拦截器 401 → 清 token、跳 `/` 登录页。
 - 错误统一 `ElMessage.error(err.response?.data?.error || '操作失败')`。
 - 登录成功后写 `localStorage.setItem('jwt', token)` 和 `localStorage.setItem('role', role)`。
