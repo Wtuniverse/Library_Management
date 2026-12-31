@@ -1,8 +1,10 @@
 <template>
   <div class="page">
     <div class="page-head">
-      <h2 class="page-title">修改密码</h2>
-      <p class="page-hint">修改当前登录账号的密码</p>
+      <div class="page-head-main">
+        <h2 class="page-title">修改密码</h2>
+        <p class="page-hint">修改当前登录账号的密码</p>
+      </div>
     </div>
 
     <el-card shadow="never" class="pwd-card fx-hover-lift">
@@ -19,7 +21,6 @@
             type="password"
             show-password
             placeholder="请输入原密码"
-            size="large"
           />
         </el-form-item>
 
@@ -29,8 +30,8 @@
             type="password"
             show-password
             placeholder="请输入新密码（至少 6 位）"
-            size="large"
           />
+          <div class="pwd-strength">建议：至少 6 位，包含字母与数字</div>
         </el-form-item>
 
         <el-form-item label="确认新密码" prop="confirmPassword">
@@ -39,13 +40,13 @@
             type="password"
             show-password
             placeholder="请再次输入新密码"
-            size="large"
           />
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" :loading="submitting" native-type="submit">提交</el-button>
-          <el-button @click="resetForm">重置</el-button>
+          <el-button type="primary" :loading="submitting" native-type="submit">确认修改</el-button>
+          <el-button class="lib-btn-ghost" @click="router.back()">返回</el-button>
+          <el-button class="lib-btn-ghost" @click="resetForm">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -54,11 +55,13 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElCard, ElForm, ElFormItem, ElInput, ElButton, ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { changePassword } from '../api/auth'
 import { extractErrorMessage } from '../api/client'
 
+const router = useRouter()
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
 
@@ -118,9 +121,7 @@ async function handleSubmit() {
 </script>
 
 <style scoped>
-.page { width: 100%; max-width: 620px; margin: 0 auto; }
-.page-head { margin-bottom: 12px; }
-.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
-.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
-.pwd-card { border-radius: 10px; }
+.page { width: 100%; max-width: 720px; margin: 0 auto; }
+.pwd-card { border-radius: var(--lib-r-md); }
+.pwd-strength { font-size: var(--lib-font-caption); color: var(--lib-text-3); margin-top: var(--lib-sp-1); }
 </style>

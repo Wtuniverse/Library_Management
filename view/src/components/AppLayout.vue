@@ -27,7 +27,8 @@
 
       <div class="topbar-right">
         <span class="username" :title="username">{{ username || '—' }}</span>
-        <el-button size="small" type="danger" plain @click="handleLogout">退出登录</el-button>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <el-button size="small" class="lib-btn-ghost-danger topbar-logout" @click="handleLogout">退出登录</el-button>
       </div>
     </header>
 
@@ -157,11 +158,11 @@ onBeforeUnmount(() => {
   z-index: 100;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--lib-sp-5);
   height: 64px;
-  padding: 0 20px;
+  padding: 0 var(--lib-sp-5);
   color: #fff;
-  background: rgba(31, 61, 122, 0.62);
+  background: var(--lib-topbar-bg);
   backdrop-filter: blur(14px) saturate(1.35);
   -webkit-backdrop-filter: blur(14px) saturate(1.35);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -171,14 +172,8 @@ onBeforeUnmount(() => {
 }
 .topbar.is-scrolled {
   height: 50px;
-  background: rgba(20, 42, 88, 0.86);
+  background: var(--lib-topbar-bg-scrolled);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
-}
-.app-layout.is-admin .topbar {
-  background: rgba(52, 62, 78, 0.62);
-}
-.app-layout.is-admin .topbar.is-scrolled {
-  background: rgba(38, 46, 60, 0.88);
 }
 
 .brand {
@@ -193,8 +188,8 @@ onBeforeUnmount(() => {
 .brand-name { font-size: 16px; font-weight: 600; }
 .brand-tag {
   font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 8px;
+  padding: 1px 8px;
+  border-radius: var(--lib-r-pill);
   background: rgba(255, 255, 255, 0.2);
 }
 
@@ -214,7 +209,7 @@ onBeforeUnmount(() => {
   color: rgba(255, 255, 255, 0.82);
   text-decoration: none;
   font-size: 14px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-radius: 6px;
   white-space: nowrap;
   transition: background 0.2s, color 0.2s;
@@ -224,8 +219,8 @@ onBeforeUnmount(() => {
 .nav-link.active::after {
   content: '';
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 12px;
+  right: 12px;
   bottom: 1px;
   height: 2px;
   border-radius: 2px;
@@ -240,9 +235,16 @@ onBeforeUnmount(() => {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--lib-sp-3);
   flex-shrink: 0;
 }
+.topbar-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+.topbar-logout { font-size: 13px; }
 .username {
   font-size: 14px;
   max-width: 120px;
@@ -257,7 +259,7 @@ onBeforeUnmount(() => {
   flex: 1 1 auto;
   width: 100%;
   box-sizing: border-box;
-  padding: 20px;
+  padding: var(--lib-sp-6) var(--lib-sp-5);
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -266,9 +268,9 @@ onBeforeUnmount(() => {
   .topbar { padding: 0 10px; gap: 8px; height: 56px; }
   .topbar.is-scrolled { height: 46px; }
   .brand-name { display: none; }
-  .nav-link { padding: 6px 6px; font-size: 13px; }
-  .username { display: none; }
-  .page-body { padding: 12px; }
+  .nav-link { padding: 6px 8px; font-size: 13px; }
+  .username, .topbar-sep { display: none; }
+  .page-body { padding: 16px 12px; }
   .geo { display: none; }
 }
 

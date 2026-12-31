@@ -1,8 +1,10 @@
 <template>
   <div class="page">
     <div class="page-head">
-      <h2 class="page-title">新增图书</h2>
-      <p class="page-hint">填写图书信息并提交，ISBN 重复会被拒绝</p>
+      <div class="page-head-main">
+        <h2 class="page-title">新增图书</h2>
+        <p class="page-hint">填写图书信息并提交，ISBN 重复会被拒绝</p>
+      </div>
     </div>
 
     <el-card shadow="never" class="form-card fx-hover-lift">
@@ -23,7 +25,7 @@
           <el-input v-model="form.publish" placeholder="请输入出版社" />
         </el-form-item>
         <el-form-item label="ISBN" prop="isbn">
-          <el-input v-model="form.isbn" placeholder="请输入 ISBN" />
+          <el-input v-model="form.isbn" placeholder="请输入 13 位 ISBN" />
         </el-form-item>
         <el-form-item label="价格" prop="price">
           <el-input-number v-model="form.price" :min="0" :precision="2" style="width: 100%" />
@@ -34,8 +36,8 @@
 
         <el-form-item>
           <el-button type="primary" :loading="submitting" native-type="submit">保存并新增</el-button>
-          <el-button @click="resetForm">重置</el-button>
-          <el-button @click="router.push('/admin/book')">返回图书管理</el-button>
+          <el-button class="lib-btn-ghost" @click="resetForm">重置</el-button>
+          <el-button class="lib-btn-ghost" @click="router.push('/admin/book')">返回图书管理</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -130,8 +132,5 @@ async function submitForm() {
 
 <style scoped>
 .page { width: 100%; max-width: 720px; margin: 0 auto; }
-.page-head { margin-bottom: 12px; }
-.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
-.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
-.form-card { border-radius: 10px; }
+.form-card { border-radius: var(--lib-r-md); }
 </style>

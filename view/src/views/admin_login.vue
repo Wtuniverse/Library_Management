@@ -224,8 +224,8 @@ async function handleSubmit() {
   width: 100%;
   max-width: 400px;
   background: rgba(255, 255, 255, 0.94);
-  border-radius: 16px;
-  padding: 32px 28px 22px;
+  border-radius: var(--lib-r-lg);
+  padding: 40px 32px 28px;
   box-shadow:
     0 18px 60px rgba(0, 0, 0, 0.45),
     0 0 0 1px rgba(255, 200, 120, 0.28) inset;
@@ -258,13 +258,12 @@ async function handleSubmit() {
 
 .auth-head { text-align: center; margin-bottom: 18px; position: relative; z-index: 1; }
 .auth-logo { font-size: 34px; line-height: 1; }
-.auth-title { margin: 8px 0 4px; font-size: 22px; color: #2c3e50; min-height: 30px; }
+.auth-title { margin: 8px 0 4px; font-size: var(--lib-font-display); font-weight: var(--lib-w-heavy); letter-spacing: 0.5px; color: var(--lib-text-1); min-height: 36px; }
 .typewriter { display: inline-block; }
 .caret { display: inline-block; margin-left: 2px; color: #b8860b; animation: caret-blink 1s step-end infinite; }
 @keyframes caret-blink { 50% { opacity: 0; } }
-.auth-sub { margin: 0; font-size: 13px; color: #8a94a6; }
+.auth-sub { margin: 0; font-size: var(--lib-font-sub); color: var(--lib-text-3); }
 .auth-form { position: relative; z-index: 1; }
-.auth-form :deep(.el-form-item) { margin-bottom: 16px; }
 
 .submit-btn {
   position: relative;
@@ -288,13 +287,13 @@ async function handleSubmit() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 16px;
-  font-size: 13px;
+  margin-top: var(--lib-sp-4);
+  font-size: var(--lib-font-sub);
 }
-.toggle-link { color: #4b6584; cursor: pointer; }
+.toggle-link { color: var(--lib-primary); cursor: pointer; }
 .toggle-link:hover { text-decoration: underline; }
-.reader-link { color: #8a94a6; text-decoration: none; }
-.reader-link:hover { color: #2c3e50; }
+.reader-link { color: var(--lib-text-3); text-decoration: none; }
+.reader-link:hover { color: var(--lib-text-1); }
 
 .form-swap-enter-active, .form-swap-leave-active { transition: opacity 0.22s ease, transform 0.22s ease; }
 .form-swap-enter-from { opacity: 0; transform: translateX(24px); }
@@ -310,6 +309,6 @@ async function handleSubmit() {
 
 @media (max-width: 480px) {
   .auth-glow { width: 380px; height: 380px; }
-  .auth-card { padding: 26px 20px 18px; }
+  .auth-card { padding: 24px 20px 20px; }
 }
 </style>

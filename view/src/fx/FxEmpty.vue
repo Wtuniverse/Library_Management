@@ -24,8 +24,8 @@ const reduced = useReducedMotion()
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 26px 0 18px;
-  color: #909399;
+  padding: var(--lib-sp-7) 0;
+  color: var(--lib-text-3);
 }
 .fx-empty-art {
   position: relative;
@@ -52,7 +52,7 @@ const reduced = useReducedMotion()
   border-radius: 3px;
   background: linear-gradient(90deg, #b7c5db, #e3ebf6);
 }
-.fx-empty-text { margin: 0; font-size: 13px; }
+.fx-empty-text { margin: 0; font-size: 14px; color: var(--lib-text-3); }
 
 @media (prefers-reduced-motion: reduce) {
   .fx-empty-bob { animation: none; }

@@ -1,8 +1,10 @@
 <template>
   <div class="page">
     <div class="page-head">
-      <h2 class="page-title">图书借阅</h2>
-      <p class="page-hint">可借图书列表：点击「借阅」选择应还日期</p>
+      <div class="page-head-main">
+        <h2 class="page-title">图书借阅</h2>
+        <p class="page-hint">可借图书列表：点击「借阅」选择应还日期</p>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -10,14 +12,14 @@
         v-model="keyword"
         placeholder="搜索书名 / 作者 / ISBN"
         clearable
-        size="large"
         class="search-input"
         @keyup.enter="onSearch"
         @clear="onSearch"
       >
         <template #prefix>🔍</template>
       </el-input>
-      <el-button type="primary" size="large" @click="onSearch">搜索</el-button>
+      <el-button @click="onSearch">搜索</el-button>
+      <span class="toolbar-tip">按回车也可搜索</span>
     </div>
 
     <el-card shadow="never" class="table-card">
@@ -37,29 +39,30 @@
         <el-table-column prop="author" label="作者" min-width="120" show-overflow-tooltip />
         <el-table-column prop="publish" label="出版社" min-width="150" show-overflow-tooltip />
         <el-table-column prop="isbn" label="ISBN" min-width="140" />
-        <el-table-column prop="price" label="价格(¥)" width="90">
+        <el-table-column prop="price" label="价格(¥)" width="100" align="right" header-align="right" class-name="num-col">
           <template #default="{ row }">
-            <FxNumber :value="row.price" />
+            <span class="num-cell">
+              <FxNumber :value="row.price" />
+            </span>
           </template>
         </el-table-column>
-        <el-table-column prop="number" label="在馆可借" width="100">
+        <el-table-column prop="number" label="在馆可借" width="100" align="right" header-align="right" class-name="num-col">
           <template #default="{ row }">
-            <span :class="row.number > 0 ? 'num-ok' : 'num-none'">
-              <FxNumber :value="row.number" />
+            <span class="num-cell">
+              <FxNumber v-if="row.number > 0" :value="row.number" />
+              <span v-else class="lib-tag lib-tag--nostock">无库存</span>
             </span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
             <el-button
+              v-if="row.number > 0"
               type="primary"
               size="small"
-              :disabled="row.number <= 0"
-              :title="row.number <= 0 ? '无库存' : ''"
               @click="openLendDialog(row)"
-            >
-              {{ row.number > 0 ? '借阅' : '无库存' }}
-            </el-button>
+            >借阅</el-button>
+            <el-button v-else size="small" class="lib-btn-ghost" disabled>无库存</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -83,13 +86,13 @@
       :close-on-click-modal="false"
       destroy-on-close
     >
-      <div class="lend-book-info">
-        <p><strong>书名：</strong>{{ lendingBook?.name }}</p>
-        <p><strong>作者：</strong>{{ lendingBook?.author }}</p>
-        <p><strong>ISBN：</strong>{{ lendingBook?.isbn }}</p>
-        <p><strong>在馆可借：</strong>{{ lendingBook?.number }}</p>
-      </div>
-      <el-form label-width="100px">
+      <el-descriptions :column="1" size="small" border class="lend-book-info">
+        <el-descriptions-item label="书名">{{ lendingBook?.name }}</el-descriptions-item>
+        <el-descriptions-item label="作者">{{ lendingBook?.author }}</el-descriptions-item>
+        <el-descriptions-item label="ISBN">{{ lendingBook?.isbn }}</el-descriptions-item>
+        <el-descriptions-item label="在馆可借">{{ lendingBook?.number }}</el-descriptions-item>
+      </el-descriptions>
+      <el-form label-width="100px" class="lend-form">
         <el-form-item label="应还日期" required>
           <el-date-picker
             v-model="dueDate"
@@ -103,7 +106,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="lendDialogVisible = false">取消</el-button>
+        <el-button class="lib-btn-ghost" @click="lendDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="lending" @click="confirmLend">确认借阅</el-button>
       </template>
     </el-dialog>
@@ -123,6 +126,8 @@ import {
   ElFormItem,
   ElDatePicker,
   ElAlert,
+  ElDescriptions,
+  ElDescriptionsItem,
   ElMessage,
 } from 'element-plus'
 import { listBooks } from '../../api/books'
@@ -211,15 +216,10 @@ onMounted(fetchBooks)
 
 <style scoped>
 .page { width: 100%; }
-.page-head { margin-bottom: 12px; }
-.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
-.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
-.toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
 .search-input { flex: 1 1 260px; max-width: 420px; }
-.table-card { border-radius: 10px; }
-.num-ok { color: #67c23a; font-weight: 600; }
-.num-none { color: #f56c6c; font-weight: 600; }
-.load-error { margin-top: 12px; }
-.lend-book-info p { margin: 4px 0; font-size: 14px; }
-.date-hint { font-size: 12px; color: #8a94a6; margin-top: 4px; }
+.toolbar-tip { font-size: var(--lib-font-caption); color: var(--lib-text-3); }
+.load-error { margin: var(--lib-sp-3) var(--lib-sp-4) var(--lib-sp-4); }
+.lend-book-info { margin-bottom: var(--lib-sp-4); }
+.lend-form { margin-top: 0; }
+.date-hint { font-size: var(--lib-font-caption); color: var(--lib-text-3); margin-top: var(--lib-sp-1); }
 </style>

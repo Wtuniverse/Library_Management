@@ -1,5 +1,5 @@
 <template>
-  <span class="fx-number">{{ text }}</span>
+  <span class="fx-number fx-num-pop">{{ text }}</span>
 </template>
 
 <script setup lang="ts">

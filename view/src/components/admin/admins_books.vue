@@ -1,8 +1,13 @@
 <template>
   <div class="page">
     <div class="page-head">
-      <h2 class="page-title">图书管理</h2>
-      <p class="page-hint">搜索、编辑、删除图书；新增图书请点右上角「新增图书」</p>
+      <div class="page-head-main">
+        <h2 class="page-title">图书管理</h2>
+        <p class="page-hint">搜索、编辑、删除图书；新增图书请点右上角「新增图书」</p>
+      </div>
+      <div class="page-head-actions">
+        <el-button type="primary" @click="router.push('/admin/bookadd')">＋ 新增图书</el-button>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -17,10 +22,7 @@
       >
         <template #prefix>🔍</template>
       </el-input>
-      <el-button type="primary" size="large" @click="onSearch">搜索</el-button>
-      <el-button type="success" size="large" @click="router.push('/admin/bookadd')">
-        ＋ 新增图书
-      </el-button>
+      <el-button @click="onSearch">搜索</el-button>
     </div>
 
     <el-card shadow="never" class="table-card">
@@ -36,24 +38,32 @@
         <template #empty>
           <FxEmpty text="暂无图书" />
         </template>
-        <el-table-column prop="bookId" label="编号" width="70" />
+        <el-table-column prop="bookId" label="编号" width="70" align="right" header-align="right" class-name="num-col">
+          <template #default="{ row }">
+            <span class="num-cell">{{ row.bookId }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="name" label="书名" min-width="150" show-overflow-tooltip />
         <el-table-column prop="author" label="作者" min-width="110" show-overflow-tooltip />
         <el-table-column prop="publish" label="出版社" min-width="140" show-overflow-tooltip />
         <el-table-column prop="isbn" label="ISBN" min-width="140" />
-        <el-table-column prop="price" label="价格(¥)" width="90">
+        <el-table-column prop="price" label="价格(¥)" width="100" align="right" header-align="right" class-name="num-col">
           <template #default="{ row }">
-            <FxNumber :value="row.price" />
+            <span class="num-cell">
+              <FxNumber :value="row.price" />
+            </span>
           </template>
         </el-table-column>
-        <el-table-column prop="number" label="在馆可借" width="90">
+        <el-table-column prop="number" label="在馆可借" width="100" align="right" header-align="right" class-name="num-col">
           <template #default="{ row }">
-            <FxNumber :value="row.number" />
+            <span class="num-cell">
+              <FxNumber :value="row.number" />
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" type="primary" @click="openEdit(row)">编辑</el-button>
+            <el-button size="small" @click="openEdit(row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -99,7 +109,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editVisible = false">取消</el-button>
+        <el-button class="lib-btn-ghost" @click="editVisible = false">取消</el-button>
         <el-button type="primary" :loading="saving" @click="submitEdit">保存</el-button>
       </template>
     </el-dialog>
@@ -242,11 +252,6 @@ onMounted(fetchBooks)
 
 <style scoped>
 .page { width: 100%; }
-.page-head { margin-bottom: 12px; }
-.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
-.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
-.toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
 .search-input { flex: 1 1 240px; max-width: 400px; }
-.table-card { border-radius: 10px; }
-.load-error { margin-top: 12px; }
+.load-error { margin: var(--lib-sp-3) var(--lib-sp-4) var(--lib-sp-4); }
 </style>

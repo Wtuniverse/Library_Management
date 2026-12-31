@@ -1,0 +1,244 @@
+/* =========================================================================
+ * theme.css — Element Plus 变量覆盖 + 全局组件精修
+ * （design-spec §2–§10 · 只引用 var(--lib-*)，不定义新颜色）
+ * 优先级：只覆盖变量 > 少量 :deep() > 不碰内部类名（§13）
+ * ========================================================================= */
+
+/* ---------- §2 全局基础 ---------- */
+html.theme-reader body,
+html.theme-admin body {
+  background:
+    radial-gradient(1200px 500px at 85% -5%, color-mix(in srgb, var(--lib-primary-strong) 10%, transparent), transparent 70%),
+    var(--lib-bg-page);
+  color: var(--lib-text-2);
+  font-size: var(--lib-font-body);
+  line-height: 1.6;
+}
+
+/* 链接 */
+a { color: var(--lib-primary); }
+a:hover { color: var(--lib-primary-strong); }
+
+/* 滚动条美化（webkit + firefox） */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--lib-primary) 35%, transparent); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--lib-primary) 55%, transparent); }
+::-webkit-scrollbar-track { background: transparent; }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--lib-primary) 35%, transparent) transparent; }
+
+/* ---------- §2 / §5 文字体系（全站统一） ---------- */
+.page-title { font-size: var(--lib-font-h1); font-weight: var(--lib-w-bold); color: var(--lib-text-1); margin: 0 0 var(--lib-sp-1); letter-spacing: 0.2px; }
+.page-hint { font-size: var(--lib-font-sub); color: var(--lib-text-3); margin: 0; }
+.card-title { font-size: var(--lib-font-h3); font-weight: var(--lib-w-bold); color: var(--lib-text-1); }
+.card-text { font-size: var(--lib-font-body); color: var(--lib-text-2); line-height: 1.6; }
+.date-hint, .muted { font-size: var(--lib-font-caption); color: var(--lib-text-3); }
+.rules-title { font-size: var(--lib-font-h3); font-weight: var(--lib-w-bold); color: var(--lib-text-1); }
+
+/* ---------- §3.1 按钮体系 ---------- */
+/* primary：渐变主按钮（读者蓝/管理金自动随主题） */
+.el-button--primary {
+  background: var(--lib-primary-grad);
+  border: none;
+  font-weight: var(--lib-w-bold);
+  transition: transform var(--lib-dur-fast) var(--lib-ease),
+              box-shadow var(--lib-dur-fast) ease,
+              filter var(--lib-dur-fast) ease;
+}
+.el-button--primary:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 14px var(--lib-accent-glow);
+  transform: translateY(-1px);
+  color: #fff;
+}
+.el-button--primary:active {
+  transform: translateY(0) scale(0.98);
+  filter: brightness(0.96);
+  box-shadow: none;
+}
+.el-button--primary.is-disabled,
+.el-button--primary.is-disabled:hover {
+  /* 用于「无库存」：disabled 也语义化——灰化而非半透明蓝 */
+  background: var(--lib-bg-hover);
+  color: var(--lib-text-3);
+  box-shadow: inset 0 0 0 1px var(--lib-border-2);
+  transform: none;
+  filter: none;
+}
+.el-button--primary.is-loading { filter: saturate(0.7); pointer-events: none; }
+
+/* secondary：白底描边（EP 的 default 类型） */
+.el-button--default.el-button {
+  --el-button-bg-color: var(--lib-bg-card);
+  --el-button-border-color: var(--lib-border-2);
+  --el-button-text-color: var(--lib-text-2);
+  --el-button-hover-bg-color: var(--lib-primary-weak);
+  --el-button-hover-border-color: var(--lib-primary-strong);
+  --el-button-hover-text-color: var(--lib-primary);
+  font-weight: var(--lib-w-medium);
+  transition: all var(--lib-dur-fast) var(--lib-ease);
+}
+.el-button--default.el-button:hover { transform: translateY(-1px); box-shadow: var(--lib-shadow-1); }
+
+/* danger：实心红，hover 加深 */
+.el-button--danger {
+  background: var(--lib-danger);
+  border: none;
+  font-weight: var(--lib-w-bold);
+}
+.el-button--danger:hover { background: color-mix(in srgb, var(--lib-danger) 82%, #000); transform: translateY(-1px); }
+
+/* ghost：透明底 + 主题描边（取消/重置/退出登录 等） */
+.lib-btn-ghost,
+.el-button.lib-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--lib-border-2);
+  color: var(--lib-text-2);
+  font-weight: var(--lib-w-medium);
+}
+.lib-btn-ghost:hover,
+.el-button.lib-btn-ghost:hover {
+  border-color: var(--lib-primary-strong);
+  color: var(--lib-primary);
+  background: var(--lib-primary-weak);
+}
+/* 导航区退出登录：幽灵危险文字色（无实心底、无描边） */
+.lib-btn-ghost-danger,
+.el-button.lib-btn-ghost-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--lib-danger);
+  box-shadow: none;
+}
+.lib-btn-ghost-danger:hover,
+.el-button.lib-btn-ghost-danger:hover {
+  background: rgba(245, 108, 108, 0.14);
+  border-color: transparent;
+  color: var(--lib-danger);
+  box-shadow: none;
+}
+
+/* 尺寸三档（§3.1） */
+.el-button--large { height: 44px; font-size: 16px; padding: 0 22px; border-radius: var(--lib-r-sm); }
+.el-button { height: 36px; font-size: 14px; padding: 0 18px; border-radius: var(--lib-r-sm); }
+.el-button--small { height: 28px; font-size: 13px; padding: 0 12px; border-radius: var(--lib-r-sm); }
+
+/* ---------- §4 数字排版专节 ---------- */
+.el-table .num-cell,
+.el-table td.num-col .cell {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  text-align: right;
+  font-weight: var(--lib-w-medium);
+}
+.num-cell {
+  display: inline-block;
+  min-width: 4ch;
+  text-align: right;
+  transform-origin: right center;
+}
+.num-ok   { color: var(--lib-success); font-weight: var(--lib-w-bold); }
+.num-none { color: var(--lib-danger);  font-weight: var(--lib-w-bold); }
+.overdue-days { color: var(--lib-danger); font-size: var(--lib-font-caption); font-weight: var(--lib-w-bold); }
+
+/* ---------- §6 表格规格 ---------- */
+.el-table {
+  --el-table-header-bg-color: var(--lib-bg-hover);
+  --el-table-header-text-color: var(--lib-text-1);
+  --el-table-row-hover-bg-color: var(--lib-bg-hover);
+  --el-table-border-color: var(--lib-border-1);
+  --el-table-text-color: var(--lib-text-2);
+}
+.el-table th.el-table__cell { font-size: 13px; font-weight: var(--lib-w-bold); letter-spacing: 0.4px; height: 48px; }
+.el-table td.el-table__cell { padding: 12px 0; }          /* 行高≈48px */
+.el-table .el-table__row { transition: background 0.2s ease; }
+.el-table .el-table__empty-block { min-height: 0; }
+.el-table .el-table__empty-text { line-height: 1.4; }
+
+/* 表格容器：去 body 内边距（表格自带 padding） */
+.table-card .el-card__body,
+.table-card .el-card__body.el-card__body { padding: 0; }
+
+/* ---------- §7 状态标签四态 ---------- */
+.lib-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--lib-r-pill);
+  font-size: var(--lib-font-caption);
+  font-weight: var(--lib-w-bold);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.lib-tag--borrowed { color: var(--lib-success); background: var(--lib-success-bg); border-color: color-mix(in srgb, var(--lib-success) 30%, transparent); }
+.lib-tag--returned { color: var(--lib-info);    background: var(--lib-info-bg); }
+.lib-tag--overdue  { color: var(--lib-danger);  background: var(--lib-danger-bg);  border-color: color-mix(in srgb, var(--lib-danger) 35%, transparent); }
+.lib-tag--nostock  { color: var(--lib-text-3);  background: var(--lib-bg-hover); }
+
+/* ---------- §8 表单规格 ---------- */
+.el-form-item__label { font-weight: var(--lib-w-medium); color: var(--lib-text-1); font-size: 14px; }
+.el-input__wrapper {
+  border-radius: var(--lib-r-sm);
+  transition: box-shadow var(--lib-dur-normal) var(--lib-ease), background var(--lib-dur-normal);
+}
+.el-input__wrapper.is-focus { box-shadow: 0 0 0 1px var(--lib-primary-strong) inset, var(--lib-ring); }
+.el-form-item.is-error .el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--lib-danger) inset, 0 0 0 3px rgba(245, 108, 108, 0.15);
+}
+.el-form-item__error { font-size: var(--lib-font-caption); padding-top: 2px; }
+.el-input__inner::placeholder { color: var(--lib-text-3); }
+
+/* ---------- §9 弹窗规格 ---------- */
+.el-dialog {
+  border-radius: var(--lib-r-lg);
+  box-shadow: var(--lib-shadow-3);
+  padding: var(--lib-sp-5) var(--lib-sp-5) var(--lib-sp-4);
+  transition: transform 0.28s var(--lib-ease), opacity 0.28s ease;
+}
+.el-dialog__title { font-size: var(--lib-font-h2); font-weight: var(--lib-w-bold); color: var(--lib-text-1); }
+.el-dialog__footer { display: flex; justify-content: flex-end; gap: var(--lib-sp-2); }
+.el-overlay { backdrop-filter: none; }   /* ⚠️ 不加毛玻璃，防止与 topbar 叠加 */
+
+/* ---------- §10 卡片规格 ---------- */
+.el-card { border-radius: var(--lib-r-md); border: none; box-shadow: var(--lib-shadow-1); transition: box-shadow var(--lib-dur-normal) ease; }
+.el-card.is-hover-shadow:hover,
+.el-card[shadow='hover']:hover { box-shadow: var(--lib-shadow-2); }
+
+/* ---------- §11 通用骨架 / 排版 ---------- */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--lib-sp-4);
+  margin-bottom: var(--lib-sp-4);
+}
+.page-head-main { min-width: 0; }
+.page-head-actions { display: flex; align-items: center; gap: var(--lib-sp-2); flex-shrink: 0; }
+.toolbar { display: flex; gap: var(--lib-sp-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--lib-sp-4); }
+.page-stack { display: flex; flex-direction: column; gap: var(--lib-sp-4); }
+
+/* ---------- §12 动效：reduced-motion 下新 transition 也要关 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .el-button--primary,
+  .el-button--default.el-button,
+  .el-button--danger,
+  .lib-btn-ghost,
+  .el-input__wrapper,
+  .el-card,
+  .el-dialog,
+  .el-table .el-table__row {
+    transition: none !important;
+  }
+  .el-button--primary:hover,
+  .el-button--default.el-button:hover,
+  .el-button--danger:hover {
+    transform: none !important;
+  }
+}
+
+
+/* ---------- 组件内由 vue 作用域 deep 挪到的全局规则（§13 白名单外 → 用全局类） ---------- */
+.auth-form .el-form-item { margin-bottom: var(--lib-sp-4); }
+.el-table .overdue-row,
+.el-table tr.overdue-row { color: #c45656; }

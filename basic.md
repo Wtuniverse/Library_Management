@@ -17,6 +17,8 @@
 - 特效层 `view/src/fx/`：全站唯一 rAF 管理器 `manager.ts`（一个 requestAnimationFrame 循环，`add(tick)` 返回 dispose；visibilitychange 隐藏暂停；reduced-motion 不启动）—— 2025-12-31 playwright 实测：登录页 60 rAF/s（=1 tick）、业务页 0、hidden 时 0、3 轮登出登录仍 61/s 不增长。
 - reduced-motion 实测：`reduced_motion="reduce"` 下 canvas 两帧完全相同（静态星空）、.auth-glow/.caret animation-name=none、--tilt-x 空 —— 2025-12-31 playwright。normal 模式下 canvas 会动。
 - 粒子数按 `width*height/16000` 自适应；<640px 上限 40 个；`.geo` 装饰窄屏 display:none；只 navigation 用 backdrop-filter（全站唯一一处）；`fx.css` 全部 animation 在 reduced-motion 下 none —— 2025-12-31 实现约定。
+- 设计规范落地（docs/design-spec.md）：`view/src/styles/tokens.css` + `theme.css`；`main.ts` 必须把 Element Plus 样式放最前、再 tokens→theme→main.css→fx.css，否则 `--el-table-header-bg-color` 等 EP 变量被 EP 默认覆盖（同权重后写者胜）—— 2025-12-31 实测；主题类 `.theme-reader`/`.theme-admin` 由 `router.afterEach` 挂 html（按目标路由、不看登录态）。
+
 
 - Element Plus 默认英文 locale → 内置文案（input-number 校验、日期选择器、空态）会是英文 —— 已修：`main.ts` 里 `app.use(ElementPlus, { locale: zhCn })`，2025-12-31 e2e 发现并确认。
 - `/api/books` 无 page 时后端返回 `{items,total,page,pageSize}` 对象（不是契约原本写的数组）→ 契约已改为此形态，前端 `listBooks` 用 `Array.isArray(d)? d : d.items` 两种都兼容 —— 2025-12-31 e2e 实测确认。

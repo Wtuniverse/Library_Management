@@ -1,8 +1,10 @@
 <template>
   <div class="page">
     <div class="page-head">
-      <h2 class="page-title">借阅管理</h2>
-      <p class="page-hint">全部借阅记录：可按状态筛选，可「归还」或「删除」</p>
+      <div class="page-head-main">
+        <h2 class="page-title">借阅管理</h2>
+        <p class="page-hint">全部借阅记录：可按状态筛选，可「归还」或「删除」</p>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -23,7 +25,7 @@
         <el-radio-button label="returned">已归还</el-radio-button>
         <el-radio-button label="overdue">逾期</el-radio-button>
       </el-radio-group>
-      <el-button size="large" @click="fetchLends">刷新</el-button>
+      <el-button class="lib-btn-ghost" @click="fetchLends">刷新</el-button>
     </div>
 
     <el-card shadow="never" class="table-card">
@@ -39,19 +41,18 @@
         <template #empty>
           <FxEmpty text="暂无借阅记录" />
         </template>
-        <el-table-column prop="id" label="编号" width="70" />
+        <el-table-column prop="id" label="编号" width="70" align="right" header-align="right" class-name="num-col">
+          <template #default="{ row }">
+            <span class="num-cell">{{ row.id }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="bookname" label="书名" min-width="140" show-overflow-tooltip />
         <el-table-column prop="username" label="借阅人" width="110" />
         <el-table-column prop="lendDate" label="借出日期" width="110" />
         <el-table-column prop="dueDate" label="应还日期" width="110" />
         <el-table-column label="状态" width="130">
           <template #default="{ row }">
-            <el-tag
-              :type="stateTag(row)"
-              effect="light"
-              size="small"
-              :class="stateOf(row) === 'overdue' ? 'fx-pulse' : stateOf(row) === 'borrowed' ? 'fx-breath' : ''"
-            >{{ stateLabel(row) }}</el-tag>
+            <span class="lib-tag" :class="stateTagClass(row)">{{ stateLabel(row) }}</span>
             <div v-if="stateOf(row) === 'overdue'" class="overdue-days">
               逾期 {{ overdueDays(row) }} 天
             </div>
@@ -62,7 +63,7 @@
             <el-button
               v-if="row.status === 'borrowed'"
               size="small"
-              type="success"
+              type="primary"
               @click="handleReturn(row)"
             >归还</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
@@ -91,7 +92,6 @@ import {
   ElTable,
   ElTableColumn,
   ElButton,
-  ElTag,
   ElInput,
   ElAlert,
   ElRadioGroup,
@@ -125,9 +125,12 @@ function stateLabel(row: LendRecord) {
   const s = stateOf(row)
   return s === 'returned' ? '已归还' : s === 'overdue' ? '逾期' : '在借'
 }
-function stateTag(row: LendRecord) {
+/** §7 四态标签类（在借带 fx-breath、逾期带 fx-pulse） */
+function stateTagClass(row: LendRecord) {
   const s = stateOf(row)
-  return s === 'returned' ? 'info' : s === 'overdue' ? 'danger' : 'success'
+  if (s === 'returned') return 'lib-tag--returned'
+  if (s === 'overdue') return 'lib-tag--overdue fx-pulse'
+  return 'lib-tag--borrowed fx-breath'
 }
 
 async function fetchLends() {
@@ -190,12 +193,6 @@ onMounted(fetchLends)
 
 <style scoped>
 .page { width: 100%; }
-.page-head { margin-bottom: 12px; }
-.page-title { margin: 0 0 4px; font-size: 20px; color: #1f3d7a; }
-.page-hint { margin: 0; font-size: 13px; color: #8a94a6; }
-.toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
 .search-input { flex: 1 1 200px; max-width: 320px; }
-.table-card { border-radius: 10px; }
-.load-error { margin-top: 12px; }
-.overdue-days { color: #f56c6c; font-size: 12px; font-weight: 600; }
+.load-error { margin: var(--lib-sp-3) var(--lib-sp-4) var(--lib-sp-4); }
 </style>

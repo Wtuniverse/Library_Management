@@ -103,4 +103,24 @@ router.beforeEach((to) => {
   return true
 })
 
+/**
+ * 主题皮肤（design-spec §0 / §1.2）：把 theme-reader / theme-admin 挂到 <html>。
+ * 按「目标路由」判断（不看登录态）：/admin* 与 /admin_login → 金调；其余（/ 与 /reader*）→ 蓝调。
+ * 登录页本身也有主题：读者登录 `/` 蓝、管理员登录 /admin_login 金。
+ */
+export function applyThemeClass(path: string) {
+  if (typeof document === 'undefined') return
+  const isAdminTheme = path.startsWith('/admin')
+  const cls = document.documentElement.classList
+  cls.toggle('theme-admin', isAdminTheme)
+  cls.toggle('theme-reader', !isAdminTheme)
+}
+
+router.afterEach((to) => {
+  applyThemeClass(to.path)
+})
+
+// 首次进入时立即挂上一套（beforeEach 之后 afterEach 之前可能无主题，先兜底）
+applyThemeClass(window.location.pathname || '/')
+
 export default router
